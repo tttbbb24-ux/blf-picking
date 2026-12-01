@@ -76,6 +76,14 @@ h2{font-size:18px;margin:18px 0 8px;color:var(--navy)}
 .oos .row span{flex:1}.oos .old{color:var(--red);font-weight:700;font-size:12.5px}
 .oos .row button{min-height:38px;border:1px solid var(--green);color:var(--green);background:none;border-radius:9px;padding:0 12px;font-weight:700;cursor:pointer}
 .add{margin-bottom:14px;background:var(--panel);border-radius:12px;padding:10px 14px}.add summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px}.addf{display:grid;gap:8px;margin-top:8px;max-width:520px}.addf input,.addf textarea{font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.cg{display:flex;gap:6px;margin:8px -8px 0;padding:0 2px 8px;overflow-x:auto;scroll-snap-type:x mandatory}
+.cp{flex:0 0 calc((100% - 12px)/3);scroll-snap-align:start;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.cp h4{margin:0;font-size:11px;text-align:center;background:var(--panel);padding:3px;color:var(--mute)}
+.cr{display:grid;grid-template-columns:16px 1fr auto;align-items:center;gap:3px;width:100%;height:28px;padding:0 4px;border:0;border-top:1px solid var(--line);background:none;cursor:pointer;font-variant-numeric:tabular-nums}
+.cr i{font-style:normal;font-size:9px;color:var(--mute)}.cr b{font-size:13px;color:var(--navy);direction:ltr;text-align:right;white-space:nowrap;overflow:hidden}.cr s{text-decoration:none;font-weight:700;font-size:14px;min-width:18px;text-align:center}
+.cr.on{background:var(--greenBg)}.cr.on b,.cr.on s{color:var(--green)}
+.phone.wide{max-width:1100px}
+@media(min-width:700px){.cp{flex-basis:calc((100% - 24px)/5)}}
 .ckh{display:grid;grid-template-columns:1fr 1fr 40px;padding:10px 14px 4px;font-size:13px;color:var(--mute);font-weight:600}
 .cklist{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
 .ck{display:grid;grid-template-columns:1fr 1fr 40px;align-items:center;width:100%;min-height:46px;padding:0 14px;border:0;border-bottom:1px solid var(--line);background:none;text-align:start;cursor:pointer;font-variant-numeric:tabular-nums}
@@ -177,9 +185,9 @@ function renderOrder(){
   if(!chk&&it.found===null&&isOos(it.code)){st='<span class="st" style="color:var(--red)">مسجّل خالص، تأكد من الرف</span>'}
   return `<div class="it ${cls}"><div><div class="nm">${esc(c[0])}</div>${st}</div><div class="cq"><span class="c">${esc(it.code)}</span><span class="q">${ar(it.qty)}</span></div><div class="acts">${acts}</div></div>`};
  const all=done===o.items.length;
- $('app').innerHTML=`<div class="phone"><button class="back" id="back">→ رجوع لطلبياتي</button>
+ $('app').innerHTML=`<div class="phone${chk?' wide':''}"><button class="back" id="back">→ رجوع لطلبياتي</button>
   <div class="head"><div class="r"><span>${chk?'الشيك الثاني':'التحضير'} · ${esc(me)}</span><span>مسودة ${o.draft}</span></div><div class="r"><b>طلبية ${id(o.id)}</b><span>${ar(done)} من ${ar(o.items.length)}</span></div><span>${esc(o.client)} · ${esc(o.rep)}</span><div class="bar"><i style="width:${done/o.items.length*100}%"></i></div></div>
-  ${chk?`<div class="ckh"><span>الكود</span><span>الكمية</span><span></span></div><div class="cklist">`+keys.map(k=>groups[k].map(([it,ix])=>`<button class="ck ${it.chk?'on':''}" data-tog="${ix}"><span class="c">${esc(it.code)}</span><span class="q">${it.found}</span><span class="m">${it.chk?'✓':''}</span></button>`).join('')).join('')+'</div>':keys.map(k=>`<div class="aisle">${esc(k.split('|')[1])} · الممر ${ar(k.split('|')[0])}</div>`+groups[k].map(row).join('')).join('')}
+  ${chk?`<div class="cg">`+Array.from({length:Math.ceil(o.items.length/28)},(_,p)=>`<section class="cp"><h4>صفحة ${p+1}</h4>`+o.items.slice(p*28,p*28+28).map((it,k)=>{const ix=p*28+k;return `<button class="cr ${it.chk?'on':''}" data-tog="${ix}"><i>${ix+1}</i><b>${esc(it.code)}</b><s>${it.found}</s></button>`}).join('')+'</section>').join('')+'</div>':keys.map(k=>`<div class="aisle">${esc(k.split('|')[1])} · الممر ${ar(k.split('|')[0])}</div>`+groups[k].map(row).join('')).join('')}
  </div>
  <div class="dock"><div class="in">${chk?`<button class="btn red" id="bad" style="flex:0 0 38%">فيه غلط</button><button class="btn solid" id="fin" ${all?'':'disabled'}>تمام، جاهزة تعتمد</button>`:`<button class="btn solid" id="fin" ${all?'':'disabled'}>${all?(shorts(o).length?'خلصت · فيه نقص في '+ar(shorts(o).length)+(shorts(o).length>1?' أصناف':' صنف'):'خلصت · بدون نواقص'):'باقي '+ar(o.items.length-done)+' أصناف'}</button>`}</div></div>`;
  $('back').onclick=()=>{open=null;render()};
