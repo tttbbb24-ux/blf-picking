@@ -90,6 +90,39 @@ h2{font-size:18px;margin:18px 0 8px;color:var(--navy)}
 .ck .c{font-size:20px;font-weight:700;color:var(--navy)}.ck .q{font-size:22px;font-weight:700}.ck .m{width:30px;height:30px;border-radius:8px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
 .ck.on{background:var(--greenBg)}.ck.on .m{background:#145c32;border-color:#145c32}
 .reset{border:0;background:none;color:var(--mute);text-decoration:underline;cursor:pointer;font-size:13px;min-height:40px}
+.tm{font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}.tm.late{color:var(--amber);font-weight:700}
+.chkv{max-width:1400px;margin:0 auto}
+.chkh{background:var(--navyBg);color:#fff;border-radius:16px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline}
+.chkh b{font-size:24px}.chkh .sp{flex:1}
+.scanmsg{margin:12px 0;padding:14px 18px;border-radius:14px;font-size:19px;font-weight:700;background:color-mix(in srgb,var(--sky) 14%,transparent);color:var(--navy)}
+.scanmsg.red{background:var(--redBg);color:var(--red);border:2px solid var(--red)}.scanmsg.amber{background:var(--amberBg);color:var(--amber);border:2px solid var(--amber)}
+.chkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-items:start}
+.chkcol{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.chkcol h4{margin:0;font-size:13px;text-align:center;background:var(--panel);padding:5px;color:var(--mute)}
+.rw{display:grid;grid-template-columns:30px 1fr 64px 30px;align-items:center;gap:4px;width:100%;min-height:42px;padding:0 10px;border:0;border-top:1px solid var(--line);background:none;cursor:pointer;text-align:start;font-variant-numeric:tabular-nums}
+.rw i{font-style:normal;font-size:12px;color:var(--mute)}.rw b{font-size:19px;color:var(--navy);direction:ltr;text-align:right}.rw s{text-decoration:none;font-size:21px;font-weight:700;text-align:center}.rw em{font-style:normal;font-weight:700;text-align:center}
+.rw.ok{background:var(--greenBg)}.rw.ok b,.rw.ok em{color:var(--green)}
+.rw.edit{background:var(--amberBg)}.rw.edit b,.rw.edit em{color:var(--amber)}
+.rw.del{background:var(--redBg)}.rw.del b,.rw.del em{color:var(--red)}
+.modal{position:fixed;inset:0;background:rgba(10,16,28,.55);display:flex;align-items:center;justify-content:center;z-index:9;padding:16px}
+.mbox{width:min(620px,100%);max-height:92vh;overflow:auto;background:var(--bg);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:16px}
+.mbox .nm{font-size:20px;text-align:center}
+.mbox .kd{align-self:center}
+.bigcq{display:flex;justify-content:center;gap:36px;align-items:baseline;padding:8px 0}
+.bigcq div{display:flex;flex-direction:column;align-items:center}.bigcq small{color:var(--mute);font-size:14px}
+.bigcq .c{font-size:48px;font-weight:700;color:var(--navy);direction:ltr}.bigcq .q{font-size:64px;font-weight:700}
+.mq{font-size:24px;font-weight:700;text-align:center}
+.mbtn{min-height:76px;font-size:24px;border-radius:16px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.numin{display:flex;align-items:center;justify-content:center;gap:12px}
+.numin button{width:72px;height:72px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-size:34px;color:var(--navy);cursor:pointer}
+.numin input{width:150px;height:72px;font:inherit;font-size:40px;font-weight:700;text-align:center;border:2px solid var(--navy);border-radius:16px;background:var(--card);color:var(--ink)}
+.lines{display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto}
+.lines button{display:grid;grid-template-columns:110px 60px 1fr;gap:8px;align-items:center;text-align:start;min-height:52px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
+.lines button b{font-size:19px;color:var(--navy);direction:ltr;text-align:right}.lines button s{text-decoration:none;font-size:19px;font-weight:700}
+.seg{display:flex;gap:8px;justify-content:center}.seg button{min-height:52px;min-width:120px;font-size:19px}
+.seg button[aria-pressed=true]{background:var(--navyBg);border-color:var(--navyBg);color:#fff}
+.namegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.namegrid .btn{min-height:72px;font-size:24px}
 @media(max-width:1100px){.board{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.board{grid-template-columns:minmax(0,1fr)}.tabs{margin-inline-start:0;width:100%}.tabs button{flex:1}}
 </style></head><body>
@@ -143,9 +176,119 @@ function start(){
  db.collection('orders').onSnapshot(q=>{
   if(q.empty&&!gotO){seed().orders.forEach(o=>db.collection('orders').doc(o.id).set(clean(o)))}
   gotO=true;S.orders=q.docs.map(d=>d.data()).sort((a,b)=>String(a.id).localeCompare(String(b.id)));last={};S.orders.forEach(o=>last[o.id]=JSON.stringify(clean(o)));
-  ready=gotO&&gotS;$('net').textContent=q.metadata.fromCache?'بدون نت · بيرسل لما يرجع النت':'متصل · كل الأجهزة تشوف نفس الشي';if(!sheet)render()});
- db.collection('oos').onSnapshot(q=>{gotS=true;const a=q.docs.map(d=>d.data()).filter(x=>x.active);S.oos=a.map(x=>[x.code,Math.floor((Date.now()-x.since)/DAY)]).sort((x,y)=>x[1]-y[1]);lastOos={};S.oos.forEach(x=>lastOos[x[0]]=1);ready=gotO&&gotS;if(!sheet)render()});
+  ready=gotO&&gotS;$('net').textContent=q.metadata.fromCache?'غير متصل · سيُرسل عند عودة الاتصال':'متصل · جميع الأجهزة متزامنة';if(!sheet&&!card&&!pickName)render()});
+ db.collection('oos').onSnapshot(q=>{gotS=true;const a=q.docs.map(d=>d.data()).filter(x=>x.active);S.oos=a.map(x=>[x.code,Math.floor((Date.now()-x.since)/DAY)]).sort((x,y)=>x[1]-y[1]);lastOos={};S.oos.forEach(x=>lastOos[x[0]]=1);ready=gotO&&gotS;if(!sheet&&!card&&!pickName)render()});
+ db.collection('barcodes').onSnapshot(q=>{BC={};q.docs.forEach(d=>{const x=d.data();BC[d.id]={code:x.code,kind:x.kind||'piece'}});bcErr=false;if(view==='board'&&!chkId&&!card&&!pickName&&ready)render()},err=>{bcErr=true;console.log('barcodes',err)});
 }
+/* ===== التشييك الثاني بالباركود ===== */
+let BC={},bcErr=false,chkId=null,card=null,pickName=null,msg=null,msgT=0;
+function setStage(o,s){o.stage=s;o.t=o.t||{};o.t[s]=Date.now()}
+const since=o=>(o.t&&o.t[o.stage])||o.pickAt||null;
+function ago(ts){const m=Math.max(0,Math.floor((Date.now()-ts)/6e4));if(m<60)return 'منذ '+ar(m)+' د';const h=Math.floor(m/60);if(h<24)return 'منذ '+ar(h)+' س '+ar(m%60)+' د';return 'منذ '+ar(Math.floor(h/24))+' يوم'}
+const LATE=60;
+const tm=ts=>ts?`<span class="tm${(Date.now()-ts)/6e4>=LATE?' late':''}" data-since="${ts}">${ago(ts)}</span>`:'';
+setInterval(()=>document.querySelectorAll('[data-since]').forEach(e=>{const ts=+e.dataset.since;e.textContent=ago(ts);e.classList.toggle('late',(Date.now()-ts)/6e4>=LATE)}),30000);
+let actx=null;
+function beep(n){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();for(let k=0;k<n;k++){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=n>1?330:880;g.gain.value=.25;o.connect(g);g.connect(actx.destination);const t=actx.currentTime+k*.22;o.start(t);o.stop(t+.16)}}catch(e){}}
+function flash(cls,text){msg={cls,text};msgT=Date.now();const el=$('scanMsg');if(el){el.className='scanmsg '+cls;el.textContent=text}setTimeout(()=>{if(Date.now()-msgT>=5900){msg=null;const e2=$('scanMsg');if(e2){e2.className='scanmsg';e2.textContent=READY}}},6000)}
+const READY='جاهز: امسح باركود الحبة أو الكرتون، أو اضغط على السطر';
+/* القارئ يكتب مثل الكيبورد: نقرأ الزر الفعلي حتى لو كانت لغة الكيبورد عربية */
+function keyChar(e){const c=e.code||'';let m;
+ if(m=c.match(/^Digit(\d)$/))return m[1];if(m=c.match(/^Numpad(\d)$/))return m[1];if(m=c.match(/^Key([A-Z])$/))return m[1];
+ if(c==='Minus'||c==='NumpadSubtract')return '-';if(c==='Slash'||c==='NumpadDivide')return '/';if(c==='Period'||c==='NumpadDecimal')return '.';
+ if(e.key&&e.key.length===1){const d='٠١٢٣٤٥٦٧٨٩'.indexOf(e.key);if(d>=0)return String(d);if(/[0-9A-Za-z\/\-.]/.test(e.key))return e.key.toUpperCase()}return ''}
+let kbuf='',klast=0;
+document.addEventListener('keydown',e=>{
+ if(view!=='board')return;const now=performance.now();if(now-klast>80)kbuf='';klast=now;
+ if(e.key==='Enter'){const v=kbuf;kbuf='';if(v.length>=4){e.preventDefault();e.stopPropagation();const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA')&&t.value.endsWith(v.slice(-3)))t.value=t.value.slice(0,Math.max(0,t.value.length-v.length));onScan(v)}return}
+ const ch=keyChar(e);if(ch)kbuf+=ch;
+},true);
+function onScan(v){
+ if(!chkId){toast('افتح طلبية للتشييك أولاً');return}
+ if(pickName)return;
+ if(card&&card.step!=='define'){beep(1);toast('أكمل البطاقة المفتوحة أولاً');return}
+ const o=ord(chkId);if(!o)return;const m=BC[v];
+ if(!m){card={step:'define',bc:v,kind:'piece'};beep(1);drawCard();return}
+ const ix=o.items.findIndex(i=>i.code===m.code);
+ if(ix<0){card=null;drawCard();beep(2);flash('red','الصنف '+m.code+' غير موجود في الفاتورة');return}
+ if(o.items[ix].c2){card=null;drawCard();beep(1);flash('amber','تم مسحه مسبقاً: '+m.code+' (السطر '+ar(ix+1)+')');return}
+ card={step:'main',ix,kind:m.kind};drawCard();
+}
+function resolve(o,ix,res,type){const it=o.items[ix];it.c2={...res,at:Date.now()};
+ if(res.s!=='ok'){(o.mist=o.mist||[]).push({code:it.code,type,qty:it.qty,n:res.n??null,res:res.s,at:Date.now()})}
+ if(res.s==='out'&&!isOos(it.code)){S.oos.unshift([it.code,0]);toast(it.code+' سُجّل نافداً لدى جميع المناديب')}
+ card=null;drawCard();render()}
+function drawCard(){
+ const L=$('layer');
+ if(pickName){const o=ord(pickName);L.innerHTML=`<div class="modal"><div class="mbox"><div class="mq">من يقوم بالتشييك؟</div><div style="text-align:center;color:var(--mute)">طلبية ${id(o.id)} · المحضّر: ${esc(o.picker||'—')}</div><div class="namegrid">${PICKERS.map(p=>`<button class="btn ${p===o.picker?'ghost':'solid'}" data-nm="${p}" ${p===o.picker?'disabled':''}>${p}${p===o.picker?' · المحضّر':''}</button>`).join('')}</div><button class="btn ghost" id="mx">إلغاء</button></div></div>`;
+  L.querySelectorAll('[data-nm]').forEach(b=>b.onclick=()=>{o.checker=b.dataset.nm;o.t=o.t||{};o.t.checkStart=Date.now();chkId=o.id;pickName=null;L.innerHTML='';msg=null;render()});
+  $('mx').onclick=()=>{pickName=null;L.innerHTML=''};return}
+ if(!card||!chkId){L.innerHTML='';return}
+ const o=ord(chkId);
+ if(card.step==='define'){
+  const open=o.items.map((it,ix)=>[it,ix]).filter(([it])=>!it.c2);
+  L.innerHTML=`<div class="modal"><div class="mbox"><div class="mq" style="color:var(--red)">باركود غير معرّف</div><div style="text-align:center;font-size:22px;direction:ltr;font-weight:700">${esc(card.bc)}</div>
+   <div class="seg"><button class="btn" data-k="piece" aria-pressed="${card.kind==='piece'}">حبة</button><button class="btn" data-k="carton" aria-pressed="${card.kind==='carton'}">كرتون</button></div>
+   <div style="color:var(--mute);text-align:center">اختر الصنف من الفاتورة، ويُحفظ الباركود للمرات القادمة</div>
+   <div class="lines">${open.map(([it,ix])=>`<button data-def="${ix}"><b>${esc(it.code)}</b><s>${ar(it.qty)}</s><span>${esc(info(it)[0])}</span></button>`).join('')||'<div class="empty">جميع الأسطر مُشيّكة</div>'}</div>
+   <button class="btn ghost" id="mx">الصنف ليس في هذه الفاتورة</button></div></div>`;
+  L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{card.kind=b.dataset.k;drawCard()});
+  L.querySelectorAll('[data-def]').forEach(b=>b.onclick=()=>{const ix=+b.dataset.def,code=o.items[ix].code;BC[card.bc]={code,kind:card.kind};db.collection('barcodes').doc(card.bc).set({code,kind:card.kind,at:Date.now(),src:'manual'}).catch(()=>toast('لم يُحفظ الباركود، تأكد من الاتصال'));card={step:'main',ix,kind:card.kind};drawCard()});
+  $('mx').onclick=()=>{card=null;drawCard();flash('red','باركود غير معرّف وليس في الفاتورة')};return}
+ const it=o.items[card.ix],c=info(it);
+ const top=`<div class="bigcq"><div><small>الكود</small><span class="c">${esc(it.code)}</span></div><div><small>الكمية</small><span class="q">${ar(it.qty)}</span></div></div><div class="nm">${esc(c[0])}</div>${card.kind==='carton'?'<span class="pill p-blue kd">مُسح من الكرتون</span>':''}`;
+ let body='';
+ if(card.step==='main'){
+  if(it.c2){const s=it.c2;body=`<div class="mq">${stTxt(it)}</div><div class="two"><button class="btn ghost mbtn" id="mx">إغلاق</button><button class="btn mbtn" id="undo">تراجع</button></div>`}
+  else body=`<div class="two"><button class="btn red mbtn" id="bad">يوجد خطأ</button><button class="btn green mbtn" id="ok">مطابق ✓</button></div><button class="btn ghost" id="mx">إغلاق</button>`}
+ else if(card.step==='type')body=`<div class="mq">نوع الخطأ</div><div class="three"><button class="btn mbtn" data-ty="qty">في الكمية</button><button class="btn mbtn" data-ty="item">في الصنف</button><button class="btn mbtn" data-ty="both">الاثنين</button></div><button class="btn ghost" id="bk">رجوع</button>`;
+ else if(card.step==='found')body=`<div class="mq">${card.type==='both'?'كم المتوفر من الصنف الصحيح؟':'كم الكمية الموجودة؟'}</div><div class="numin"><button id="mi">−</button><input id="nv" inputmode="numeric" value="${card.n}"><button id="pl">+</button></div><button class="btn solid mbtn" id="nx">التالي</button><button class="btn ghost" id="bk">رجوع</button>`;
+ else if(card.step==='availQty')body=`<div class="mq">هل الكمية الناقصة (${ar(it.qty-card.n)}) متوفرة؟</div><div class="two"><button class="btn mbtn" id="no">لا</button><button class="btn green mbtn" id="yes">نعم، أكملتها</button></div><button class="btn ghost" id="bk">رجوع</button>`;
+ else if(card.step==='availItem')body=`<div class="mq">هل الصنف الصحيح متوفر؟</div><div class="two"><button class="btn mbtn" id="no">لا</button><button class="btn green mbtn" id="yes">نعم، استبدلته</button></div><button class="btn ghost" id="bk">رجوع</button>`;
+ L.innerHTML=`<div class="modal"><div class="mbox">${top}${body}</div></div>`;
+ const on=(i,f)=>{const e=$(i);if(e)e.onclick=f};
+ on('mx',()=>{card=null;drawCard()});
+ on('undo',()=>{if(it.c2&&it.c2.s==='out'){S.oos=S.oos.filter(x=>x[0]!==it.code)}if(it.c2&&it.c2.s!=='ok'&&o.mist){for(let k=o.mist.length-1;k>=0;k--){if(o.mist[k].code===it.code){o.mist.splice(k,1);break}}}delete it.c2;card={step:'main',ix:card.ix,kind:card.kind};drawCard();render()});
+ on('ok',()=>resolve(o,card.ix,{s:'ok'}));
+ on('bad',()=>{card.step='type';drawCard()});
+ on('bk',()=>{card.step=card.step==='type'?'main':card.step==='found'?(card.type==='both'?'availItem':'type'):card.step==='availQty'?'found':'type';drawCard()});
+ L.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{card.type=b.dataset.ty;if(card.type==='qty'){card.n=Math.max(0,it.qty-1);card.step='found'}else card.step='availItem';drawCard()});
+ if(card.step==='found'){const inp=$('nv');const rd=()=>{const v=parseInt(String(inp.value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)),10);return isNaN(v)?0:Math.max(0,v)};
+  on('mi',()=>{card.n=Math.max(0,rd()-1);drawCard()});on('pl',()=>{card.n=rd()+1;drawCard()});
+  inp.onkeydown=e=>{if(e.key==='Enter'&&!kbuf){e.preventDefault();$('nx').click()}};setTimeout(()=>{inp.focus();inp.select()},30);
+  on('nx',()=>{const n=rd();card.n=n;
+   if(card.type==='qty'){if(n===it.qty)return resolve(o,card.ix,{s:'ok'});if(n>it.qty)return resolve(o,card.ix,{s:'fixed',why:'أُزيلت الزيادة',n},'qty');card.step='availQty';drawCard()}
+   else{if(n>=it.qty)return resolve(o,card.ix,{s:'fixed',why:'استُبدل الصنف',n:it.qty},'both');return resolve(o,card.ix,n===0?{s:'del',n:0}:{s:'edit',n},'both')}})}
+ on('yes',()=>{if(card.step==='availQty')return resolve(o,card.ix,{s:'fixed',why:'أُكمل الناقص',n:it.qty},'qty');
+  if(card.type==='both'){card.n=it.qty;card.step='found';drawCard();return}return resolve(o,card.ix,{s:'fixed',why:'استُبدل الصنف',n:it.qty},'item')});
+ on('no',()=>{if(card.step==='availQty')return resolve(o,card.ix,card.n===0?{s:'out',n:0}:{s:'edit',n:card.n},'qty');return resolve(o,card.ix,{s:'del',n:0},card.type)});
+}
+function stTxt(it){const s=it.c2;if(!s)return '';return s.s==='ok'?'مطابق ✓':s.s==='fixed'?(s.why||'صُحّح')+' ✓':s.s==='edit'?'تُعدّل الكمية في المسودة: '+ar(it.qty)+' ← '+ar(s.n):s.s==='out'?'نفد · يُحذف من المسودة':'يُحذف من المسودة'}
+const mark=s=>!s?'':s.s==='ok'?'✓':s.s==='fixed'?'✎':s.s==='edit'?'±':'✕';
+const rcls=s=>!s?'':(s.s==='ok'||s.s==='fixed')?'ok':s.s==='edit'?'edit':'del';
+const edits=o=>o.items.filter(i=>i.c2&&['edit','del','out'].includes(i.c2.s));
+function renderCheck(){
+ const o=ord(chkId);if(!o||o.stage!=='check'){chkId=null;card=null;drawCard();return renderBoard()}
+ const done=o.items.filter(i=>i.c2).length,all=done===o.items.length,ed=edits(o).length;
+ const pages=Math.ceil(o.items.length/28);
+ $('app').innerHTML=`<div class="chkv"><button class="back" id="back">→ العودة إلى الأعمدة</button>
+  <div class="chkh"><b>التشييك الثاني · طلبية ${id(o.id)}</b><span>${esc(o.client)}</span><span class="sp"></span><span>المشيّك: ${esc(o.checker)}</span><span>${ar(done)} من ${ar(o.items.length)}</span></div>
+  <div class="scanmsg ${msg?msg.cls:''}" id="scanMsg">${msg?esc(msg.text):READY}</div>
+  <div class="chkgrid">${Array.from({length:pages},(_,p)=>`<section class="chkcol"><h4>العمود ${ar(p+1)}</h4>`+o.items.slice(p*28,p*28+28).map((it,k)=>{const ix=p*28+k;return `<button class="rw ${rcls(it.c2)}" data-row="${ix}"><i>${ar(ix+1)}</i><b>${esc(it.code)}</b><s>${ar(it.c2&&it.c2.s==='edit'?it.c2.n:it.qty)}</s><em>${mark(it.c2)}</em></button>`}).join('')+'</section>').join('')}</div>
+ </div>
+ <div class="dock"><div class="in" style="max-width:900px"><button class="btn solid" id="fin" ${all?'':'disabled'}>${all?(ed?'إنهاء التشييك · '+ar(ed)+' تعديل على المسودة':'إنهاء التشييك · جاهزة للاعتماد'):'المتبقي '+ar(o.items.length-done)+' من '+ar(o.items.length)}</button></div></div>`;
+ $('back').onclick=()=>{chkId=null;card=null;drawCard();msg=null;render()};
+ $('app').querySelectorAll('[data-row]').forEach(b=>b.onclick=()=>{card={step:'main',ix:+b.dataset.row,kind:'piece'};drawCard()});
+ $('fin').onclick=()=>{o.t=o.t||{};o.t.checkEnd=Date.now();if(edits(o).length){o.after='check';setStage(o,'del');toast('طلبية '+id(o.id)+' انتقلت إلى حذف النواقص')}else{setStage(o,'ready');toast('طلبية '+id(o.id)+' جاهزة للاعتماد')}chkId=null;msg=null;render()};
+}
+function importBarcodes(text){
+ const rows=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);let ok=[],bad=0;
+ rows.forEach(l=>{const t=l.split(/[\t,;]+|\s+/).map(x=>x.trim()).filter(Boolean);const bc=t.find(x=>/^\d{8,14}$/.test(x));if(!bc){bad++;return}
+  const code=(t.find(x=>x!==bc&&(CATX[x.toUpperCase()]||CAT[x.toUpperCase()]))||t.find(x=>x!==bc&&x.length<=8&&/[0-9]/.test(x))||'').toUpperCase();
+  if(!code){bad++;return}const kind=/كرتون|carton|ctn/i.test(l)?'carton':'piece';ok.push([bc,code,kind])});
+ if(!ok.length){toast('لم أفهم أي سطر. كل سطر: الباركود والكود');return}
+ for(let i=0;i<ok.length;i+=400){const b=db.batch();ok.slice(i,i+400).forEach(([bc,code,kind])=>{BC[bc]={code,kind};b.set(db.collection('barcodes').doc(bc),{code,kind,at:Date.now(),src:'import'})});b.commit().catch(()=>toast('لم يُحفظ الاستيراد، تأكد من الاتصال'))}
+ toast('استُورد '+ar(ok.length)+' باركود'+(bad?' · '+ar(bad)+' سطر لم يُفهم':''));render()}
 firebase.auth().signInAnonymously().then(start).catch(e=>{document.getElementById('net').textContent='ما قدرت أتصل: '+e.message});
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -159,13 +302,11 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 function renderPhone(){
  if(open){return renderOrder()}
  const mine=S.orders.filter(o=>o.stage==='pick'&&o.picker===me);
- const checks=S.orders.filter(o=>o.stage==='check'&&o.checker===me);
  const card=(o,m)=>{const sh=shorts(o).length;const done=o.items.filter(i=>m==='check'?i.chk:i.found!==null).length;
   return `<button class="ocard" data-open="${o.id}" data-mode="${m}"><b>${id(o.id)}</b><span class="s"><span>${esc(o.client)}</span><small>${ar(o.items.length)} أصناف · مسودة ${o.draft}${m==='check'?' · حضّرها '+esc(o.picker):''}</small></span>${m==='check'?'<span class="pill p-amber">شيك ثاني</span>':sh?`<span class="pill p-amber">${ar(done)} من ${ar(o.items.length)}</span>`:`<span class="pill p-blue">${ar(done)} من ${ar(o.items.length)}</span>`}</button>`};
  $('app').innerHTML=`<div class="phone">
   <label class="who"><span>أنا:</span><select id="me">${PICKERS.map(p=>`<option ${p===me?'selected':''}>${p}</option>`).join('')}</select></label>
   <h2>أحضّرها</h2>${mine.length?mine.map(o=>card(o,'pick')).join(''):'<div class="empty">ما عندك طلبيات للتحضير. المشرف يوزعها من جهاز المستودع.</div>'}
-  <h2>أشيّك عليها</h2>${checks.length?checks.map(o=>card(o,'check')).join(''):'<div class="empty">ما عندك طلبيات للشيك الثاني.</div>'}
  </div>`;
  $('me').onchange=e=>{me=e.target.value;try{localStorage.setItem('blfMe',me)}catch(x){}render()};
 }
@@ -199,7 +340,7 @@ function renderOrder(){
  $('app').querySelectorAll('[data-short]').forEach(b=>b.onclick=()=>{const it=o.items[b.dataset.short];sheet={ix:+b.dataset.short,n:Math.max(0,it.qty-1),ask:false};drawSheet()});
  $('fin').onclick=()=>{
   if(chk){o.stage='ready';toast('طلبية '+id(o.id)+' جاهزة تعتمد في الأمين');}
-  else{o.stage=shorts(o).length?'del':(o.checker=null,'check');toast(shorts(o).length?'النواقص طلعت على جهاز المستودع':'راحت للشيك الثاني')}
+  else{if(shorts(o).length){o.after='pick';setStage(o,'del')}else{o.checker=null;setStage(o,'check')}toast(o.stage==='del'?'النواقص طلعت على جهاز المستودع':'راحت للتشييك الثاني')}
   open=null;render()};
  if(chk)$('bad').onclick=()=>{o.stage='pick';o.items.forEach(i=>{i.chk=false;i.found=null});o.checker=null;toast('رجعت لـ '+o.picker+' يحضّرها من جديد');open=null;render()};
 }
@@ -224,28 +365,37 @@ function drawSheet(){
  }
 }
 function renderBoard(){
- const col=(cls,title,stage,fn)=>{const list=S.orders.filter(o=>o.stage===stage);return `<section class="col ${cls}"><h3><span>${title}</span><span>${ar(list.length)}</span></h3>${list.map(fn).join('')||'<div class="empty" style="padding:12px;font-size:14px">فاضي</div>'}</section>`};
- const head=o=>`<div style="display:flex;justify-content:space-between;gap:8px"><b>${id(o.id)}</b><small>مسودة ${o.draft}</small></div><span>${esc(o.client)}</span>`;
- const pickSel=(o,attr,ex)=>`<select data-${attr}="${o.id}"><option value="">وزّع على…</option>${PICKERS.filter(p=>p!==ex).map(p=>`<option>${p}</option>`).join('')}</select>`;
- $('app').innerHTML=`<details class="add"><summary>+ أضف طلبية</summary><div class="addf"><input id="aClient" placeholder="اسم العميل"><textarea id="aLines" rows="6" placeholder="كل سطر: الكود والكمية، مثلاً\n8129 12\n8452 6"></textarea><button class="btn solid" id="aGo">أضف للتحضير</button></div></details><div class="board">
-  ${col('c1','١ · تنتظر التحضير','wait',o=>{const bad=o.items.filter(i=>isOos(i.code));return `<div class="bc">${head(o)}<small>${esc(o.rep)} · ${ar(o.items.length)} أصناف</small>${bad.length?`<span class="pill p-red" style="align-self:flex-start">فيها خالص: ${bad.map(i=>esc(i.code)).join('، ')}</span>`:''}${pickSel(o,'assign')}</div>`})}
-  ${col('c2','٢ · قيد التحضير','pick',o=>{const d=o.items.filter(i=>i.found!==null).length;return `<div class="bc">${head(o)}<small>مع ${esc(o.picker)} · ${ar(d)} من ${ar(o.items.length)}</small>${shorts(o).length?`<span class="pill p-amber" style="align-self:flex-start">نواقص للحين: ${ar(shorts(o).length)}</span>`:''}</div>`})}
-  ${col('c3','٣ · احذف النواقص من المسودة','del',o=>`<div class="bc">${head(o)}<small>حضّرها ${esc(o.picker)}</small><div class="del">${shorts(o).map(i=>`<div><span>${esc(info(i)[0])}</span><b>${esc(i.code)} · ${i.found?ar(i.qty)+' ← '+ar(i.found):'احذفه'}</b></div>`).join('')}</div><button class="btn red" data-deldone="${o.id}">عدّلتها في الأمين ✓</button></div>`)}
-  ${col('c4','٤ · الشيك الثاني','check',o=>`<div class="bc">${head(o)}<small>حضّرها ${esc(o.picker)}${o.checker?' · يشيّك '+esc(o.checker):''}</small>${o.checker?'':pickSel(o,'checker',o.picker)}</div>`)}
-  ${col('c5','٥ · جاهزة تعتمد','ready',o=>`<div class="bc">${head(o)}<small>حضّرها ${esc(o.picker)} · شيّك ${esc(o.checker)}</small><button class="btn green" data-approve="${o.id}">اعتمدتها في الأمين ✓</button></div>`)}
-  <aside class="oos"><h3>الأصناف الخالصة · ${ar(S.oos.length)}</h3>${S.oos.map(([c,d])=>`<div class="row"><span><b>${esc(c)}</b> · ${esc(info({code:c})[0])}<br>${d>7?`<span class="old">من ${ar(d)} يوم · انرسل للمدير</span>`:`<small style="color:var(--mute)">${d?'من '+ar(d)+' أيام':'خلص اليوم'}</small>`}</span><button data-back="${c}">رجع</button></div>`).join('')||'<div class="empty" style="margin:12px">ما فيه أصناف خالصة</div>'}<div style="padding:10px 14px;font-size:13px;color:var(--mute)">اللي يستلم البضاعة يضغط «رجع»، وترجع للمناديب على طول.</div></aside>
+ if(chkId)return renderCheck();
+ const col=(cls,title,stage,fn)=>{const list=S.orders.filter(o=>o.stage===stage);return `<section class="col ${cls}"><h3><span>${title}</span><span>${ar(list.length)}</span></h3>${list.map(fn).join('')||'<div class="empty" style="padding:12px;font-size:14px">لا يوجد</div>'}</section>`};
+ const head=o=>`<div style="display:flex;justify-content:space-between;gap:8px"><b>${id(o.id)}</b>${tm(since(o))}</div><span>${esc(o.client)}</span>`;
+ const pickSel=(o,attr,ex)=>`<select data-${attr}="${o.id}"><option value="">إسناد إلى…</option>${PICKERS.filter(p=>p!==ex).map(p=>`<option>${p}</option>`).join('')}</select>`;
+ const nBC=Object.keys(BC).length;
+ $('app').innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start"><details class="add" style="flex:1 1 320px"><summary>+ إضافة طلبية</summary><div class="addf"><input id="aClient" placeholder="اسم العميل"><textarea id="aLines" rows="6" placeholder="كل سطر: الكود ثم الكمية، مثل:\n8129 12\n8452 6"></textarea><div class="two"><button class="btn solid" id="aGo">إضافة للتحضير</button><button class="btn" id="aChk">إضافة مباشرة للتشييك (تجربة)</button></div></div></details>
+ <details class="add" style="flex:1 1 320px"><summary>باركودات الأصناف · ${ar(nBC)} معرّف${bcErr?' · تعذّر الحفظ':''}</summary><div class="addf"><small style="color:var(--mute)">الصق من ملف الإكسل عمودَي الكود والباركود (بأي ترتيب). السطر الذي فيه كلمة «كرتون» يُسجّل باركود كرتون.</small><textarea id="bcLines" rows="6" placeholder="8129	6281234567890"></textarea><button class="btn solid" id="bcGo">استيراد الباركودات</button></div></details></div>
+ <div class="board">
+  ${col('c1','١ · بانتظار التحضير','wait',o=>{const bad=o.items.filter(i=>isOos(i.code));return `<div class="bc">${head(o)}<small>${esc(o.rep)} · ${ar(o.items.length)} أصناف</small>${bad.length?`<span class="pill p-red" style="align-self:flex-start">أصناف نافدة: ${bad.map(i=>esc(i.code)).join('، ')}</span>`:''}${pickSel(o,'assign')}</div>`})}
+  ${col('c2','٢ · قيد التحضير','pick',o=>{const d=o.items.filter(i=>i.found!==null).length;return `<div class="bc">${head(o)}<small>المحضّر: ${esc(o.picker)} · ${ar(d)} من ${ar(o.items.length)}</small>${shorts(o).length?`<span class="pill p-amber" style="align-self:flex-start">النواقص حتى الآن: ${ar(shorts(o).length)}</span>`:''}</div>`})}
+  ${col('c3','٣ · حذف النواقص من المسودة','del',o=>{const fromChk=o.after==='check';const list=fromChk?edits(o).map(i=>`<div><span>${esc(info(i)[0])}</span><b>${esc(i.code)} · ${i.c2.s==='edit'?ar(i.qty)+' ← '+ar(i.c2.n):'يُحذف'}</b></div>`):shorts(o).map(i=>`<div><span>${esc(info(i)[0])}</span><b>${esc(i.code)} · ${i.found?ar(i.qty)+' ← '+ar(i.found):'يُحذف'}</b></div>`);return `<div class="bc">${head(o)}<small>${fromChk?'بعد التشييك الثاني':'بعد التحضير'}</small><div class="del">${list.join('')}</div><button class="btn red" data-deldone="${o.id}">تم التعديل في الأمين ✓</button></div>`})}
+  ${col('c4','٤ · التشييك الثاني','check',o=>{const d=o.items.filter(i=>i.c2).length;return `<div class="bc">${head(o)}<small>المحضّر: ${esc(o.picker||'—')}${o.checker?' · المشيّك: '+esc(o.checker)+' · '+ar(d)+' من '+ar(o.items.length):''}</small><button class="btn solid" data-chkopen="${o.id}">${o.checker?'متابعة التشييك':'بدء التشييك'}</button></div>`})}
+  ${col('c5','٥ · جاهزة للاعتماد','ready',o=>`<div class="bc">${head(o)}<small>المحضّر: ${esc(o.picker||'—')} · المشيّك: ${esc(o.checker||'—')}${o.mist&&o.mist.length?' · أغلاط التحضير: '+ar(o.mist.length):''}</small><button class="btn green" data-approve="${o.id}">تم الاعتماد في الأمين ✓</button></div>`)}
+  <aside class="oos"><h3>الأصناف النافدة · ${ar(S.oos.length)}</h3>${S.oos.map(([c,d])=>`<div class="row"><span><b>${esc(c)}</b> · ${esc(info({code:c})[0])}<br>${d>7?`<span class="old">منذ ${ar(d)} يوم · أُبلغ المدير</span>`:`<small style="color:var(--mute)">${d?'منذ '+ar(d)+' أيام':'نفد اليوم'}</small>`}</span><button data-back="${c}">أُعيد توفّره</button></div>`).join('')||'<div class="empty" style="margin:12px">لا توجد أصناف نافدة</div>'}<div style="padding:10px 14px;font-size:13px;color:var(--mute)">يضغط مستلم البضاعة «أُعيد توفّره» فيعود الصنف متاحاً للمناديب فوراً.</div></aside>
  </div>`;
  const q=s=>$('app').querySelectorAll(s);
- $('aGo').onclick=()=>{const lines=$('aLines').value.split(/\n+/).map(l=>l.trim().split(/[\s\t,]+/)).filter(a=>a[0]&&+a[1]>0);if(!lines.length){toast('اكتب الأكواد والكميات');return}const n=String(Date.now()).slice(-6);S.orders.push({id:n,client:$('aClient').value||'عميل',rep:'—',draft:'—',stage:'wait',items:lines.map(([c,q])=>({code:c.toUpperCase(),qty:+q,found:null}))});const miss=lines.filter(([c])=>!CATX[c.toUpperCase()]&&!CAT[c.toUpperCase()]).length;toast('انضافت طلبية '+id(n)+(miss?' · '+ar(miss)+' أكواد ما لقيتها':''));render()};
- q('[data-assign]').forEach(s=>s.onchange=()=>{const o=ord(s.dataset.assign);o.picker=s.value;o.stage='pick';o.pickAt=Date.now();toast('طلبية '+id(o.id)+' راحت لجوال '+s.value);render()});
- q('[data-checker]').forEach(s=>s.onchange=()=>{const o=ord(s.dataset.checker);o.checker=s.value;toast('طلبية '+id(o.id)+' راحت لـ '+s.value+' يشيّك');render()});
- q('[data-deldone]').forEach(b=>b.onclick=()=>{const o=ord(b.dataset.deldone);o.items=o.items.filter(i=>i.found>0).map(i=>({...i,qty:i.found}));o.stage='check';o.checker=null;toast('المسودة تعدلت، والطلبية راحت للشيك الثاني');render()});
- q('[data-approve]').forEach(b=>b.onclick=()=>{const o=ord(b.dataset.approve);o.stage='done';o.doneAt=Date.now();toast('انعتمدت، ووصل المندوب إشعار');render()});
- q('[data-back]').forEach(b=>b.onclick=()=>{S.oos=S.oos.filter(o=>o[0]!==b.dataset.back);toast(b.dataset.back+' رجع متوفر عند المناديب');render()});
+ const addOrder=direct=>{const lines=$('aLines').value.split(/\n+/).map(l=>l.trim().split(/[\s\t,]+/)).filter(a=>a[0]&&+a[1]>0);if(!lines.length){toast('اكتب الأكواد والكميات');return}const n=String(Date.now()).slice(-6);const o={id:n,client:$('aClient').value||'عميل',rep:'—',draft:'—',stage:'wait',t:{},items:lines.map(([c,q])=>({code:c.toUpperCase(),qty:+q,found:direct?+q:null}))};if(direct){o.picker='—';setStage(o,'check')}else setStage(o,'wait');S.orders.push(o);const miss=lines.filter(([c])=>!CATX[c.toUpperCase()]&&!CAT[c.toUpperCase()]).length;toast('أُضيفت طلبية '+id(n)+(miss?' · '+ar(miss)+' أكواد غير موجودة في القائمة':''));render()};
+ $('aGo').onclick=()=>addOrder(false);$('aChk').onclick=()=>addOrder(true);
+ $('bcGo').onclick=()=>importBarcodes($('bcLines').value);
+ q('[data-assign]').forEach(s=>s.onchange=()=>{const o=ord(s.dataset.assign);o.picker=s.value;o.pickAt=Date.now();setStage(o,'pick');toast('طلبية '+id(o.id)+' أُسندت إلى '+s.value);render()});
+ q('[data-chkopen]').forEach(b=>b.onclick=()=>{const o=ord(b.dataset.chkopen);if(o.checker){chkId=o.id;msg=null;render()}else{pickName=o.id;drawCard()}});
+ q('[data-deldone]').forEach(b=>b.onclick=()=>{const o=ord(b.dataset.deldone);
+  if(o.after==='check'){o.items=o.items.filter(i=>!(i.c2&&(i.c2.s==='del'||i.c2.s==='out'))).map(i=>i.c2&&i.c2.s==='edit'?{...i,qty:i.c2.n,found:i.c2.n}:i);o.after=null;setStage(o,'ready');toast('عُدّلت المسودة، والطلبية جاهزة للاعتماد')}
+  else{o.items=o.items.filter(i=>i.found>0).map(i=>({...i,qty:i.found}));o.after=null;o.checker=null;setStage(o,'check');toast('عُدّلت المسودة، والطلبية انتقلت إلى التشييك الثاني')}render()});
+ q('[data-approve]').forEach(b=>b.onclick=()=>{const o=ord(b.dataset.approve);o.doneAt=Date.now();setStage(o,'done');toast('اعتُمدت، ووصل المندوبَ إشعار');render()});
+ q('[data-back]').forEach(b=>b.onclick=()=>{S.oos=S.oos.filter(o=>o[0]!==b.dataset.back);toast(b.dataset.back+' أُعيد متاحاً للمناديب');render()});
 }
 function render(){save();if(!ready){$('app').innerHTML='<div class="empty">جاري التحميل…</div>';return}$('tPhone').setAttribute('aria-pressed',view==='phone');$('tBoard').setAttribute('aria-pressed',view==='board');view==='phone'?renderPhone():renderBoard();document.body.querySelector('.dock')&&view!=='phone'&&0}
 $('tPhone').onclick=()=>{view='phone';try{localStorage.setItem('blfView',view)}catch(e){}render()};
 $('tBoard').onclick=()=>{view='board';try{localStorage.setItem('blfView',view)}catch(e){}open=null;sheet=null;drawSheet();render()};
+$('tPhone').addEventListener('click',()=>{chkId=null;card=null;pickName=null;drawCard()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;open=b.dataset.open;mode=b.dataset.mode;scrollTo(0,0);render()});
 }
 </script></body></html>
