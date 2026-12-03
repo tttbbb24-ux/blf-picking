@@ -173,7 +173,7 @@ let me=(()=>{try{return localStorage.getItem('blfMe')||'نديم'}catch(e){retur
 let view=(()=>{try{return localStorage.getItem('blfView')||'phone'}catch(e){return 'phone'}})(),open=null,mode=null,sheet=null;
 function start(){
  let gotO=false,gotS=false;
- db.collection('orders').onSnapshot(q=>{
+ db.collection('orders').onSnapshot({includeMetadataChanges:true},q=>{
   if(q.empty&&!gotO){seed().orders.forEach(o=>db.collection('orders').doc(o.id).set(clean(o)))}
   gotO=true;S.orders=q.docs.map(d=>d.data()).sort((a,b)=>String(a.id).localeCompare(String(b.id)));last={};S.orders.forEach(o=>last[o.id]=JSON.stringify(clean(o)));
   ready=gotO&&gotS;$('net').textContent=q.metadata.fromCache?'غير متصل · سيُرسل عند عودة الاتصال':'متصل · جميع الأجهزة متزامنة';if(!sheet&&!card&&!pickName)render()});
