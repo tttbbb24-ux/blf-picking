@@ -123,6 +123,17 @@ h2{font-size:18px;margin:18px 0 8px;color:var(--navy)}
 .seg{display:flex;gap:8px;justify-content:center}.seg button{min-height:52px;min-width:120px;font-size:19px}
 .seg button[aria-pressed=true]{background:var(--navyBg);border-color:var(--navyBg);color:#fff}
 .namegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.namegrid .btn{min-height:72px;font-size:24px}
+body.chkmode .top{display:none}body.chkmode .wrap{padding:8px 12px 0}
+.cbar{display:flex;align-items:center;gap:10px;height:52px;margin-bottom:8px}
+.cbar .back{min-height:44px;padding:0 6px;white-space:nowrap}
+.cbar .ttl{background:var(--navyBg);color:#fff;border-radius:12px;padding:0 14px;height:48px;display:flex;align-items:center;gap:14px;white-space:nowrap}
+.cbar .ttl b{font-size:19px}
+.cbar .scanmsg{flex:1;margin:0;height:48px;display:flex;align-items:center;padding:0 14px;font-size:17px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cbar .btn{height:48px;min-height:0;white-space:nowrap}
+body.chkmode .chkgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+body.chkmode .chkcol h4{padding:2px;font-size:12px}
+body.chkmode .rw{min-height:0;height:calc((100vh - 96px) / 28);grid-template-columns:24px 1fr 52px 22px;padding:0 8px}
+body.chkmode .rw b{font-size:clamp(14px,2.6vh,19px)}body.chkmode .rw s{font-size:clamp(15px,2.8vh,21px)}
 @media(max-width:1100px){.board{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.board{grid-template-columns:minmax(0,1fr)}.tabs{margin-inline-start:0;width:100%}.tabs button{flex:1}}
 </style></head><body>
@@ -271,12 +282,12 @@ function renderCheck(){
  const o=ord(chkId);if(!o||o.stage!=='check'){chkId=null;card=null;drawCard();return renderBoard()}
  const done=o.items.filter(i=>i.c2).length,all=done===o.items.length,ed=edits(o).length;
  const pages=Math.ceil(o.items.length/28);
- $('app').innerHTML=`<div class="chkv"><button class="back" id="back">→ العودة إلى الأعمدة</button>
-  <div class="chkh"><b>التشييك الثاني · طلبية ${id(o.id)}</b><span>${esc(o.client)}</span><span class="sp"></span><span>المشيّك: ${esc(o.checker)}</span><span>${ar(done)} من ${ar(o.items.length)}</span></div>
+ $('app').innerHTML=`<div class="chkv"><div class="cbar"><button class="back" id="back">→ الأعمدة</button>
+  <div class="ttl"><b>طلبية ${id(o.id)}</b><span>${esc(o.client)}</span><span>المشيّك: ${esc(o.checker)}</span><span>${ar(done)} من ${ar(o.items.length)}</span></div>
   <div class="scanmsg ${msg?msg.cls:''}" id="scanMsg">${msg?esc(msg.text):READY}</div>
+  <button class="btn solid" id="fin" ${all?'':'disabled'}>${all?(ed?'إنهاء · '+ar(ed)+' تعديل':'إنهاء · جاهزة للاعتماد'):'إنهاء التشييك'}</button></div>
   <div class="chkgrid">${Array.from({length:pages},(_,p)=>`<section class="chkcol"><h4>العمود ${ar(p+1)}</h4>`+o.items.slice(p*28,p*28+28).map((it,k)=>{const ix=p*28+k;return `<button class="rw ${rcls(it.c2)}" data-row="${ix}"><i>${ar(ix+1)}</i><b>${esc(it.code)}</b><s>${ar(it.c2&&it.c2.s==='edit'?it.c2.n:it.qty)}</s><em>${mark(it.c2)}</em></button>`}).join('')+'</section>').join('')}</div>
- </div>
- <div class="dock"><div class="in" style="max-width:900px"><button class="btn solid" id="fin" ${all?'':'disabled'}>${all?(ed?'إنهاء التشييك · '+ar(ed)+' تعديل على المسودة':'إنهاء التشييك · جاهزة للاعتماد'):'المتبقي '+ar(o.items.length-done)+' من '+ar(o.items.length)}</button></div></div>`;
+ </div>`;
  $('back').onclick=()=>{chkId=null;card=null;drawCard();msg=null;render()};
  $('app').querySelectorAll('[data-row]').forEach(b=>b.onclick=()=>{card={step:'main',ix:+b.dataset.row,kind:'piece'};drawCard()});
  $('fin').onclick=()=>{o.t=o.t||{};o.t.checkEnd=Date.now();if(edits(o).length){o.after='check';setStage(o,'del');toast('طلبية '+id(o.id)+' انتقلت إلى حذف النواقص')}else{setStage(o,'ready');toast('طلبية '+id(o.id)+' جاهزة للاعتماد')}chkId=null;msg=null;render()};
@@ -392,7 +403,7 @@ function renderBoard(){
  q('[data-approve]').forEach(b=>b.onclick=()=>{const o=ord(b.dataset.approve);o.doneAt=Date.now();setStage(o,'done');toast('اعتُمدت، ووصل المندوبَ إشعار');render()});
  q('[data-back]').forEach(b=>b.onclick=()=>{S.oos=S.oos.filter(o=>o[0]!==b.dataset.back);toast(b.dataset.back+' أُعيد متاحاً للمناديب');render()});
 }
-function render(){save();if(!ready){$('app').innerHTML='<div class="empty">جاري التحميل…</div>';return}$('tPhone').setAttribute('aria-pressed',view==='phone');$('tBoard').setAttribute('aria-pressed',view==='board');view==='phone'?renderPhone():renderBoard();document.body.querySelector('.dock')&&view!=='phone'&&0}
+function render(){save();document.body.classList.toggle('chkmode',view==='board'&&!!chkId&&!!ord(chkId)&&ord(chkId).stage==='check');if(!ready){$('app').innerHTML='<div class="empty">جاري التحميل…</div>';return}$('tPhone').setAttribute('aria-pressed',view==='phone');$('tBoard').setAttribute('aria-pressed',view==='board');view==='phone'?renderPhone():renderBoard();document.body.querySelector('.dock')&&view!=='phone'&&0}
 $('tPhone').onclick=()=>{view='phone';try{localStorage.setItem('blfView',view)}catch(e){}render()};
 $('tBoard').onclick=()=>{view='board';try{localStorage.setItem('blfView',view)}catch(e){}open=null;sheet=null;drawSheet();render()};
 $('tPhone').addEventListener('click',()=>{chkId=null;card=null;pickName=null;drawCard()});
