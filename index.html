@@ -62,7 +62,12 @@ h2{font-size:18px;margin:18px 0 8px;color:var(--navy)}
 .warn small{display:block;font-weight:400;color:var(--ink);margin-top:4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#145c32;color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;z-index:20;max-width:90vw}
-.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 300px;gap:12px}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.btabs{display:flex;gap:4px;align-items:flex-end;border-bottom:1px solid var(--line);margin-bottom:14px}.bt{border:1px solid transparent;border-bottom:0;background:none;border-radius:10px 10px 0 0;padding:10px 16px;font:inherit;font-size:15px;font-weight:600;color:var(--mute);cursor:pointer;margin-bottom:-1px}.bt.on{background:var(--bg);border-color:var(--line);color:var(--navy)}.cnt{display:inline-block;min-width:20px;padding:0 6px;margin-inline-start:6px;border-radius:10px;font-size:12px;background:var(--amberBg);color:var(--amber)}
+.morew{position:relative}.menu{position:absolute;top:100%;left:0;z-index:6;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:220px;display:flex;flex-direction:column}.menu button{text-align:start;border:0;background:none;padding:10px 12px;border-radius:8px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer}.menu button:hover{background:var(--panel)}
+.pane{max-width:900px}.pane.oos{max-width:700px}.prow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:8px}.prow .two{min-width:260px}.hint{font-size:13px;color:var(--mute);margin-top:10px}
+.outq{background:var(--amberBg);border:1px solid var(--amber);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:8px}.outq .r{display:flex;flex-direction:column;color:var(--amber)}.outq .r b{color:var(--amber)}.outq .btn{min-height:44px;font-size:14px}.lnk{border:0;background:none;color:var(--navy);text-decoration:underline;cursor:pointer;font:inherit;font-size:12px;padding:0}
+.tt{width:100%;border-collapse:collapse;font-size:14px}.tt th,.tt td{border-bottom:1px solid var(--line);padding:8px;text-align:start}.tt th{color:var(--mute);font-weight:600}
 .col h3{margin:0 0 8px;font-size:15px;padding:10px 12px;border-radius:10px;display:flex;justify-content:space-between}
 .c1 h3{background:var(--panel)}.c2 h3{background:color-mix(in srgb,var(--sky) 16%,transparent);color:var(--navy)}.c3 h3{background:var(--redBg);color:var(--red)}.c4 h3{background:var(--amberBg);color:var(--amber)}.c5 h3{background:var(--greenBg);color:var(--green)}
 .bc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px;font-size:14px}
@@ -189,11 +194,12 @@ function start(){
   if(q.empty&&!gotO){seed().orders.forEach(o=>db.collection('orders').doc(o.id).set(clean(o)))}
   gotO=true;S.orders=q.docs.map(d=>d.data()).sort((a,b)=>String(a.id).localeCompare(String(b.id)));last={};S.orders.forEach(o=>last[o.id]=JSON.stringify(clean(o)));
   ready=gotO&&gotS;$('net').textContent=q.metadata.fromCache?'غير متصل · سيُرسل عند عودة الاتصال':'متصل · جميع الأجهزة متزامنة';if(!sheet&&!card&&!pickName)render()});
- db.collection('oos').onSnapshot(q=>{gotS=true;const a=q.docs.map(d=>d.data()).filter(x=>x.active);S.oos=a.map(x=>[x.code,Math.floor((Date.now()-x.since)/DAY)]).sort((x,y)=>x[1]-y[1]);lastOos={};S.oos.forEach(x=>lastOos[x[0]]=1);ready=gotO&&gotS;if(!sheet&&!card&&!pickName)render()});
+ db.collection('oos').onSnapshot(q=>{gotS=true;const all=q.docs.map(d=>d.data());PEND=all.filter(x=>x.pending&&!x.active).sort((x,y)=>y.since-x.since);const a=all.filter(x=>x.active);S.oos=a.map(x=>[x.code,Math.floor((Date.now()-x.since)/DAY)]).sort((x,y)=>x[1]-y[1]);lastOos={};S.oos.forEach(x=>lastOos[x[0]]=1);ready=gotO&&gotS;if(!sheet&&!card&&!pickName&&!foundQ)render()});
  db.collection('barcodes').onSnapshot(q=>{BC={};q.docs.forEach(d=>{const x=d.data();BC[d.id]={code:x.code,kind:x.kind||'piece'}});bcErr=false;if(view==='board'&&!chkId&&!card&&!pickName&&ready)render()},err=>{bcErr=true;console.log('barcodes',err)});
 }
 /* ===== التشييك الثاني بالباركود ===== */
-let BC={},bcErr=false,chkId=null,card=null,pickName=null,msg=null,msgT=0;
+let BC={},bcErr=false,chkId=null,card=null,pickName=null,msg=null,msgT=0,PEND=[],btab='cols',moreOpen=false,foundQ=null,DEV='جهاز المستودع';
+try{DEV=localStorage.getItem('blfDevice')||DEV}catch(e){}
 function setStage(o,s){o.stage=s;o.t=o.t||{};o.t[s]=Date.now()}
 const since=o=>(o.t&&o.t[o.stage])||o.pickAt||null;
 function ago(ts){const m=Math.max(0,Math.floor((Date.now()-ts)/6e4));if(m<60)return 'منذ '+ar(m)+' د';const h=Math.floor(m/60);if(h<24)return 'منذ '+ar(h)+' س '+ar(m%60)+' د';return 'منذ '+ar(Math.floor(h/24))+' يوم'}
@@ -228,7 +234,7 @@ function onScan(v){
 }
 function resolve(o,ix,res,type){const it=o.items[ix];it.c2={...res,at:Date.now()};
  if(res.s!=='ok'){(o.mist=o.mist||[]).push({code:it.code,type,qty:it.qty,n:res.n??null,res:res.s,at:Date.now()})}
- if(res.s==='out'&&!isOos(it.code)){S.oos.unshift([it.code,0]);toast(it.code+' سُجّل نافداً لدى جميع المناديب')}
+ if(res.s==='out')toast(it.code+' غير متوفر · يُرسل للإدارة بعد الاعتماد');
  card=null;drawCard();render()}
 function drawCard(){
  const L=$('layer');
@@ -260,7 +266,7 @@ function drawCard(){
  L.innerHTML=`<div class="modal"><div class="mbox">${top}${body}</div></div>`;
  const on=(i,f)=>{const e=$(i);if(e)e.onclick=f};
  on('mx',()=>{card=null;drawCard()});
- on('undo',()=>{if(it.c2&&it.c2.s==='out'){S.oos=S.oos.filter(x=>x[0]!==it.code)}if(it.c2&&it.c2.s!=='ok'&&o.mist){for(let k=o.mist.length-1;k>=0;k--){if(o.mist[k].code===it.code){o.mist.splice(k,1);break}}}delete it.c2;card={step:'main',ix:card.ix,kind:card.kind};drawCard();render()});
+ on('undo',()=>{if(it.c2&&it.c2.s!=='ok'&&o.mist){for(let k=o.mist.length-1;k>=0;k--){if(o.mist[k].code===it.code){o.mist.splice(k,1);break}}}delete it.c2;card={step:'main',ix:card.ix,kind:card.kind};drawCard();render()});
  on('ok',()=>resolve(o,card.ix,{s:'ok'}));
  on('bad',()=>{card.step='type';drawCard()});
  on('bk',()=>{card.step=card.step==='type'?'main':card.step==='found'?(card.type==='both'?'availItem':'type'):card.step==='availQty'?'found':'type';drawCard()});
@@ -334,7 +340,7 @@ function renderOrder(){
    return `<div class="it ${cls}"><div><div class="nm">${esc(c[0])}</div>${st}</div><div class="cq"><span class="c">${esc(it.code)}</span><span class="q">${ar(need)}</span></div><div class="acts">${acts}</div></div>`}
   if(it.found===null){st='<span class="st" style="color:var(--mute)">ما تحدد</span>';acts=`<button class="btn green" data-ok="${ix}">كامل ✓</button><button class="btn" data-short="${ix}">ناقص</button><button class="btn red" data-out="${ix}">مخلص</button>`}
   else if(it.found===it.qty){cls='ok';st='<span class="st" style="color:var(--green)">تمام ✓</span>';acts=`<button class="btn ghost" data-undo="${ix}" >تراجع</button>`}
-  else{cls=it.found?'short':'zero';st=`<span class="st" style="color:${it.found?'var(--amber)':'var(--red)'}">${it.found?'ناقص: لقى '+ar(it.found)+' من '+ar(it.qty):(it.out?'مخلص · انقفل عند المناديب':'ما لقى ولا حبة')}</span>`;acts=`<button class="btn ghost" data-undo="${ix}" >تراجع</button>`}
+  else{cls=it.found?'short':'zero';st=`<span class="st" style="color:${it.found?'var(--amber)':'var(--red)'}">${it.found?'ناقص: لقى '+ar(it.found)+' من '+ar(it.qty):(it.out?'غير متوفر · يُراجع في جهاز المستودع':'ما لقى ولا حبة')}</span>`;acts=`<button class="btn ghost" data-undo="${ix}" >تراجع</button>`}
   if(!chk&&it.found===null&&isOos(it.code)){st='<span class="st" style="color:var(--red)">مسجّل خالص، تأكد من الرف</span>'}
   return `<div class="it ${cls}"><div><div class="nm">${esc(c[0])}</div>${st}</div><div class="cq"><span class="c">${esc(it.code)}</span><span class="q">${ar(it.qty)}</span></div><div class="acts">${acts}</div></div>`};
  const all=done===o.items.length;
@@ -346,9 +352,9 @@ function renderOrder(){
  $('back').onclick=()=>{open=null;render()};
  $('app').querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{o.items[b.dataset.ok].found=o.items[b.dataset.ok].qty;render()});
  $('app').querySelectorAll('[data-tog]').forEach(b=>b.onclick=()=>{const it=o.items[b.dataset.tog];it.chk=!it.chk;render()});
- $('app').querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{const it=o.items[b.dataset.out];it.found=0;it.out=true;if(!isOos(it.code)){S.oos.unshift([it.code,0]);toast(it.code+' صار خالص عند كل المناديب')}render()});
+ $('app').querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{const it=o.items[b.dataset.out];it.found=0;it.out=true;toast(it.code+' سُجّل غير متوفر · يُراجع في جهاز المستودع');render()});
  $('app').querySelectorAll('[data-chk]').forEach(b=>b.onclick=()=>{o.items[b.dataset.chk].chk=true;render()});
- $('app').querySelectorAll('[data-undo]').forEach(b=>b.onclick=()=>{const it=o.items[b.dataset.undo];if(chk)it.chk=false;else{if(it.out){S.oos=S.oos.filter(x=>x[0]!==it.code);it.out=false}it.found=null}render()});
+ $('app').querySelectorAll('[data-undo]').forEach(b=>b.onclick=()=>{const it=o.items[b.dataset.undo];if(chk)it.chk=false;else{it.out=false;it.found=null}render()});
  $('app').querySelectorAll('[data-short]').forEach(b=>b.onclick=()=>{const it=o.items[b.dataset.short];sheet={ix:+b.dataset.short,n:Math.max(0,it.qty-1),ask:false};drawSheet()});
  $('fin').onclick=()=>{
   if(chk){o.stage='ready';toast('طلبية '+id(o.id)+' جاهزة تعتمد في الأمين');}
@@ -361,13 +367,13 @@ function drawSheet(){
  const o=ord(open),it=o.items[sheet.ix],c=info(it);
  L.innerHTML=`<div class="sheet"><div class="box">
   <div><b style="font-size:18px">${esc(it.code)} · ${esc(c[0])}</b><div style="color:var(--mute)">المطلوب ${ar(it.qty)}</div></div>
-  ${sheet.ask?`<div class="warn">ما لقيت منه شي. خالص من المستودع كله؟<small>لو «إيه»: ينقفل عند كل المناديب لين يرجع، وتتعلّم الطلبيات الثانية اللي فيها.</small></div>
+  ${sheet.ask?`<div class="warn">ما لقيت منه شي. خالص من المستودع كله؟<small>لو «إيه»: يُراجعه جهاز المستودع، وبعد الاعتماد تؤكده الإدارة قبل أن يُقفل عند المناديب.</small></div>
    <div class="two"><button class="btn red" id="yes">إيه، خالص</button><button class="btn" id="no">لا، بس ما لقيته</button></div>`
   :`<div class="step"><span>كم لقيت؟</span><div class="ctl"><button id="minus" aria-label="أقل">−</button><output>${ar(sheet.n)}</output><button id="plus" aria-label="أكثر">+</button></div></div>
    <div class="two"><button class="btn ghost" id="cancel">إلغاء</button><button class="btn solid" id="save">سجّل النقص</button></div>`}
  </div></div>`;
  if(sheet.ask){
-  const done=oos=>{it.found=0;if(oos&&!isOos(it.code)){S.oos.unshift([it.code,0]);toast(it.code+' صار خالص عند كل المناديب')}sheet=null;drawSheet();render()};
+  const done=oos=>{it.found=0;it.out=!!oos;if(oos)toast(it.code+' سُجّل غير متوفر · يُراجع في جهاز المستودع');sheet=null;drawSheet();render()};
   $('yes').onclick=()=>done(true);$('no').onclick=()=>done(false);
  }else{
   $('minus').onclick=()=>{sheet.n=Math.max(0,sheet.n-1);drawSheet()};
@@ -382,29 +388,73 @@ function renderBoard(){
  const head=o=>`<div style="display:flex;justify-content:space-between;gap:8px"><b>${id(o.id)}</b>${tm(since(o))}</div><span>${esc(o.client)}</span>`;
  const pickSel=(o,attr,ex)=>`<select data-${attr}="${o.id}"><option value="">إسناد إلى…</option>${PICKERS.filter(p=>p!==ex).map(p=>`<option>${p}</option>`).join('')}</select>`;
  const nBC=Object.keys(BC).length;
- $('app').innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start"><details class="add" style="flex:1 1 320px"><summary>+ إضافة طلبية</summary><div class="addf"><input id="aClient" placeholder="اسم العميل"><textarea id="aLines" rows="6" placeholder="كل سطر: الكود ثم الكمية، مثل:\n8129 12\n8452 6"></textarea><div class="two"><button class="btn solid" id="aGo">إضافة للتحضير</button><button class="btn" id="aChk">إضافة مباشرة للتشييك (تجربة)</button></div></div></details>
- <details class="add" style="flex:1 1 320px"><summary>باركودات الأصناف · ${ar(nBC)} معرّف${bcErr?' · تعذّر الحفظ':''}</summary><div class="addf"><small style="color:var(--mute)">الصق من ملف الإكسل عمودَي الكود والباركود (بأي ترتيب). السطر الذي فيه كلمة «كرتون» يُسجّل باركود كرتون.</small><textarea id="bcLines" rows="6" placeholder="8129	6281234567890"></textarea><button class="btn solid" id="bcGo">استيراد الباركودات</button></div></details></div>
- <div class="board">
+ const T=(k,label,n)=>`<button class="bt${btab===k?' on':''}" data-bt="${k}">${label}${n?`<span class="cnt">${ar(n)}</span>`:''}</button>`;
+ const MORE=[['add','إضافة طلبية'],['bc','باركودات الأصناف'],['times','أوقات المراحل'],['dev','اسم هذا الجهاز'],['phone','عرض جوال المحضّر']];
+ const inMore=MORE.some(m=>m[0]===btab);
+ const bar=`<nav class="btabs">${T('cols','الأعمدة')}${T('oos','الأصناف النافدة',S.oos.length)}${T('pend','بانتظار المدير',PEND.length)}<span style="flex:1"></span><div class="morew"><button class="bt${inMore?' on':''}" id="moreB">${inMore?MORE.find(m=>m[0]===btab)[1]:'المزيد'} ▾</button>${moreOpen?`<div class="menu">${MORE.map(([k,l])=>`<button data-mt="${k}">${l}</button>`).join('')}</div>`:''}</div></nav>`;
+ const delItem=(o,it,ix)=>{
+  if(it.out&&!it.dv)return `<div class="outq"><div class="r"><span>${esc(info(it)[0])} · غير متوفر</span><b>${esc(it.code)} · ${ar(it.qty)}</b></div><div class="two"><button class="btn" data-dvf="${o.id}|${ix}">تعديل المسودة</button><button class="btn red" data-dvd="${o.id}|${ix}">حذف من المسودة</button></div></div>`;
+  if(it.dv==='del')return `<div><span>${esc(info(it)[0])} · غير متوفر · يُرسل للإدارة بعد الاعتماد <button class="lnk" data-dvu="${o.id}|${ix}">تراجع</button></span><b>${esc(it.code)} · يُحذف</b></div>`;
+  if(it.dv==='found')return `<div style="color:var(--green)"><span>${esc(info(it)[0])} · وُجد <button class="lnk" data-dvu="${o.id}|${ix}">تراجع</button></span><b style="color:var(--green)">${esc(it.code)} · ${it.found<it.qty?ar(it.qty)+' ← '+ar(it.found):'بدون تعديل'}</b></div>`;
+  return `<div><span>${esc(info(it)[0])}</span><b>${esc(it.code)} · ${it.found?ar(it.qty)+' ← '+ar(it.found):'يُحذف'}</b></div>`};
+ let body='';
+ if(btab==='cols')body=`<div class="board">
   ${col('c1','١ · بانتظار التحضير','wait',o=>{const bad=o.items.filter(i=>isOos(i.code));return `<div class="bc">${head(o)}<small>${esc(o.rep)} · ${ar(o.items.length)} أصناف</small>${bad.length?`<span class="pill p-red" style="align-self:flex-start">أصناف نافدة: ${bad.map(i=>esc(i.code)).join('، ')}</span>`:''}${pickSel(o,'assign')}</div>`})}
   ${col('c2','٢ · قيد التحضير','pick',o=>{const d=o.items.filter(i=>i.found!==null).length;return `<div class="bc">${head(o)}<small>المحضّر: ${esc(o.picker)} · ${ar(d)} من ${ar(o.items.length)}</small>${shorts(o).length?`<span class="pill p-amber" style="align-self:flex-start">النواقص حتى الآن: ${ar(shorts(o).length)}</span>`:''}</div>`})}
-  ${col('c3','٣ · حذف النواقص من المسودة','del',o=>{const fromChk=o.after==='check';const list=fromChk?edits(o).map(i=>`<div><span>${esc(info(i)[0])}</span><b>${esc(i.code)} · ${i.c2.s==='edit'?ar(i.qty)+' ← '+ar(i.c2.n):'يُحذف'}</b></div>`):shorts(o).map(i=>`<div><span>${esc(info(i)[0])}</span><b>${esc(i.code)} · ${i.found?ar(i.qty)+' ← '+ar(i.found):'يُحذف'}</b></div>`);return `<div class="bc">${head(o)}<small>${fromChk?'بعد التشييك الثاني':'بعد التحضير'}</small><div class="del">${list.join('')}</div><button class="btn red" data-deldone="${o.id}">تم التعديل في الأمين ✓</button></div>`})}
+  ${col('c3','٣ · حذف النواقص من المسودة','del',o=>{const fromChk=o.after==='check';let list,left=0;
+    if(fromChk)list=edits(o).map(i=>`<div><span>${esc(info(i)[0])}${i.c2.s==='out'?' · غير متوفر · يُرسل للإدارة بعد الاعتماد':''}</span><b>${esc(i.code)} · ${i.c2.s==='edit'?ar(i.qty)+' ← '+ar(i.c2.n):'يُحذف'}</b></div>`);
+    else{list=o.items.map((it,ix)=>[it,ix]).filter(([it])=>it.found<it.qty||it.dv).map(([it,ix])=>delItem(o,it,ix));left=o.items.filter(i=>i.out&&!i.dv).length}
+    return `<div class="bc">${head(o)}<small>${fromChk?'بعد التشييك الثاني':'بعد التحضير · المحضّر: '+esc(o.picker||'—')}</small><div class="del">${list.join('')}</div><button class="btn red" data-deldone="${o.id}" ${left?'disabled':''}>${left?'تم التعديل في الأمين · باقي '+ar(left)+(left>1?' أصناف':' صنف'):'تم التعديل في الأمين ✓'}</button></div>`})}
   ${col('c4','٤ · التشييك الثاني','check',o=>{const d=o.items.filter(i=>i.c2).length;return `<div class="bc">${head(o)}<small>المحضّر: ${esc(o.picker||'—')}${o.checker?' · المشيّك: '+esc(o.checker)+' · '+ar(d)+' من '+ar(o.items.length):''}</small><button class="btn solid" data-chkopen="${o.id}">${o.checker?'متابعة التشييك':'بدء التشييك'}</button></div>`})}
-  ${col('c5','٥ · جاهزة للاعتماد','ready',o=>`<div class="bc">${head(o)}<small>المحضّر: ${esc(o.picker||'—')} · المشيّك: ${esc(o.checker||'—')}${o.mist&&o.mist.length?' · أغلاط التحضير: '+ar(o.mist.length):''}</small><button class="btn green" data-approve="${o.id}">تم الاعتماد في الأمين ✓</button></div>`)}
-  <aside class="oos"><h3>الأصناف النافدة · ${ar(S.oos.length)}</h3>${S.oos.map(([c,d])=>`<div class="row"><span><b>${esc(c)}</b> · ${esc(info({code:c})[0])}<br>${d>7?`<span class="old">منذ ${ar(d)} يوم · أُبلغ المدير</span>`:`<small style="color:var(--mute)">${d?'منذ '+ar(d)+' أيام':'نفد اليوم'}</small>`}</span><button data-back="${c}">أُعيد توفّره</button></div>`).join('')||'<div class="empty" style="margin:12px">لا توجد أصناف نافدة</div>'}<div style="padding:10px 14px;font-size:13px;color:var(--mute)">يضغط مستلم البضاعة «أُعيد توفّره» فيعود الصنف متاحاً للمناديب فوراً.</div></aside>
+  ${col('c5','٥ · جاهزة للاعتماد','ready',o=>`<div class="bc">${head(o)}<small>المحضّر: ${esc(o.picker||'—')} · المشيّك: ${esc(o.checker||'—')}${(o.removedOut||[]).length?' · يُرسل للإدارة: '+ar(o.removedOut.length)+' صنف':''}</small><button class="btn green" data-approve="${o.id}">تم الاعتماد في الأمين ✓</button></div>`)}
  </div>`;
+ else if(btab==='oos')body=`<div class="pane oos">${S.oos.map(([c,d])=>`<div class="row"><span><b>${esc(c)}</b> · ${esc(info({code:c})[0])}<br>${d>7?`<span class="old">منذ ${ar(d)} يوم · أُبلغ المدير</span>`:`<small style="color:var(--mute)">${d?'منذ '+ar(d)+' أيام':'نفد اليوم'}</small>`}</span><button data-back="${c}">أُعيد توفّره</button></div>`).join('')||'<div class="empty" style="margin:12px">لا توجد أصناف نافدة</div>'}<div style="padding:10px 14px;font-size:13px;color:var(--mute)">يضغط مستلم البضاعة «أُعيد توفّره» فيعود الصنف متاحاً للمناديب فوراً.</div></div>`;
+ else if(btab==='pend')body=`<div class="pane">${PEND.map(p=>`<div class="prow"><div><b>${esc(p.code)}</b> · ${esc(info({code:p.code})[0])}<br><small>طلبية ${id(p.orderId||'—')} · علّمه: ${esc(p.picker||'—')} · أكّده: ${esc(p.by||'—')} · ${ago(p.since)}</small></div><div class="two"><button class="btn" data-pno="${esc(p.code)}">لا، متوفر</button><button class="btn red" data-pyes="${esc(p.code)}">نعم، نفد</button></div></div>`).join('')||'<div class="empty">لا توجد أصناف بانتظار تأكيد المدير</div>'}<div class="hint">قرار المدير هنا للتجربة فقط، ومكانه النهائي شاشة المدير. «نعم» يُقفل الصنف عند جميع المناديب. «لا» يعيده متاحاً، وتُسجّل غلطة باسم المحضّر ومن أكّد الحذف.</div></div>`;
+ else if(btab==='add')body=`<div class="pane addf" style="max-width:520px"><input id="aClient" placeholder="اسم العميل"><textarea id="aLines" rows="8" placeholder="كل سطر: الكود ثم الكمية، مثل:\n8129 12\n8452 6"></textarea><div class="two"><button class="btn solid" id="aGo">إضافة للتحضير</button><button class="btn" id="aChk">إضافة مباشرة للتشييك (تجربة)</button></div></div>`;
+ else if(btab==='bc')body=`<div class="pane addf" style="max-width:520px"><div><b>${ar(nBC)}</b> باركود معرّف${bcErr?' · تعذّر الحفظ':''}</div><small style="color:var(--mute)">الصق من ملف الإكسل عمودَي الكود والباركود (بأي ترتيب). السطر الذي فيه كلمة «كرتون» يُسجّل باركود كرتون.</small><textarea id="bcLines" rows="8" placeholder="8129	6281234567890"></textarea><button class="btn solid" id="bcGo">استيراد الباركودات</button></div>`;
+ else if(btab==='times'){const ST=[['wait','الانتظار'],['pick','التحضير'],['del','حذف النواقص'],['check','التشييك'],['ready','الاعتماد']];
+  const fm=ms=>ms==null?'—':ar(Math.max(0,Math.round(ms/6e4)))+' د';
+  const rows=S.orders.filter(o=>o.t&&o.t.wait).sort((a,b)=>b.t.wait-a.t.wait).slice(0,40).map(o=>{const seq=['wait','pick','del','check','ready','done'].filter(k=>o.t[k]).sort((a,b)=>o.t[a]-o.t[b]);
+   const d={};seq.forEach((k,i)=>{d[k]=i<seq.length-1?o.t[seq[i+1]]-o.t[k]:null});
+   return `<tr><td>${id(o.id)}</td><td>${esc(o.client)}</td>${ST.map(([k])=>`<td>${o.t[k]?fm(d[k]??(Date.now()-o.t[k])):'—'}</td>`).join('')}</tr>`}).join('');
+  body=`<div class="pane"><table class="tt"><thead><tr><th>الطلبية</th><th>العميل</th>${ST.map(s=>`<th>${s[1]}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="7">لا توجد بيانات بعد</td></tr>`}</tbody></table><div class="hint">بدون أسماء. المرحلة الجارية تُحسب حتى الآن.</div></div>`}
+ else if(btab==='dev')body=`<div class="pane addf" style="max-width:420px"><label>اسم هذا الجهاز<input id="devN" value="${esc(DEV)}"></label><small style="color:var(--mute)">يُسجّل هذا الاسم على قرار «حذف من المسودة» للأصناف غير المتوفرة.</small><button class="btn solid" id="devGo">حفظ</button></div>`;
+ $('app').innerHTML=bar+body;
  const q=s=>$('app').querySelectorAll(s);
- const addOrder=direct=>{const lines=$('aLines').value.split(/\n+/).map(l=>l.trim().split(/[\s\t,]+/)).filter(a=>a[0]&&+a[1]>0);if(!lines.length){toast('اكتب الأكواد والكميات');return}const n=String(Date.now()).slice(-6);const o={id:n,client:$('aClient').value||'عميل',rep:'—',draft:'—',stage:'wait',t:{},items:lines.map(([c,q])=>({code:c.toUpperCase(),qty:+q,found:direct?+q:null}))};if(direct){o.picker='—';setStage(o,'check')}else setStage(o,'wait');S.orders.push(o);const miss=lines.filter(([c])=>!CATX[c.toUpperCase()]&&!CAT[c.toUpperCase()]).length;toast('أُضيفت طلبية '+id(n)+(miss?' · '+ar(miss)+' أكواد غير موجودة في القائمة':''));render()};
- $('aGo').onclick=()=>addOrder(false);$('aChk').onclick=()=>addOrder(true);
- $('bcGo').onclick=()=>importBarcodes($('bcLines').value);
+ q('[data-bt]').forEach(b=>b.onclick=()=>{btab=b.dataset.bt;moreOpen=false;render()});
+ $('moreB').onclick=()=>{moreOpen=!moreOpen;render()};
+ q('[data-mt]').forEach(b=>b.onclick=()=>{moreOpen=false;if(b.dataset.mt==='phone'){$('tPhone').click();return}btab=b.dataset.mt;render()});
+ const on=(i,f)=>{const e=$(i);if(e)e.onclick=f};
+ const addOrder=direct=>{const lines=$('aLines').value.split(/\n+/).map(l=>l.trim().split(/[\s\t,]+/)).filter(a=>a[0]&&+a[1]>0);if(!lines.length){toast('اكتب الأكواد والكميات');return}const n=String(Date.now()).slice(-6);const o={id:n,client:$('aClient').value||'عميل',rep:'—',draft:'—',stage:'wait',t:{},items:lines.map(([c,q])=>({code:c.toUpperCase(),qty:+q,found:direct?+q:null}))};if(direct){o.picker='—';setStage(o,'check')}else setStage(o,'wait');S.orders.push(o);const miss=lines.filter(([c])=>!CATX[c.toUpperCase()]&&!CAT[c.toUpperCase()]).length;toast('أُضيفت طلبية '+id(n)+(miss?' · '+ar(miss)+' أكواد غير موجودة في القائمة':''));btab='cols';render()};
+ on('aGo',()=>addOrder(false));on('aChk',()=>addOrder(true));
+ on('bcGo',()=>importBarcodes($('bcLines').value));
+ on('devGo',()=>{DEV=($('devN').value||'').trim()||'جهاز المستودع';try{localStorage.setItem('blfDevice',DEV)}catch(e){}toast('اسم الجهاز: '+DEV);render()});
  q('[data-assign]').forEach(s=>s.onchange=()=>{const o=ord(s.dataset.assign);o.picker=s.value;o.pickAt=Date.now();setStage(o,'pick');toast('طلبية '+id(o.id)+' أُسندت إلى '+s.value);render()});
  q('[data-chkopen]').forEach(b=>b.onclick=()=>{const o=ord(b.dataset.chkopen);if(o.checker){chkId=o.id;msg=null;render()}else{pickName=o.id;drawCard()}});
- q('[data-deldone]').forEach(b=>b.onclick=()=>{const o=ord(b.dataset.deldone);
-  if(o.after==='check'){o.items=o.items.filter(i=>!(i.c2&&(i.c2.s==='del'||i.c2.s==='out'))).map(i=>i.c2&&i.c2.s==='edit'?{...i,qty:i.c2.n,found:i.c2.n}:i);o.after=null;setStage(o,'ready');toast('عُدّلت المسودة، والطلبية جاهزة للاعتماد')}
-  else{o.items=o.items.filter(i=>i.found>0).map(i=>({...i,qty:i.found}));o.after=null;o.checker=null;setStage(o,'check');toast('عُدّلت المسودة، والطلبية انتقلت إلى التشييك الثاني')}render()});
- q('[data-approve]').forEach(b=>b.onclick=()=>{const o=ord(b.dataset.approve);o.doneAt=Date.now();setStage(o,'done');toast('اعتُمدت، ووصل المندوبَ إشعار');render()});
+ const oi=v=>{const [a,b]=v.split('|');return [ord(a),+b]};
+ q('[data-dvd]').forEach(b=>b.onclick=()=>{const [o,ix]=oi(b.dataset.dvd),it=o.items[ix];it.dv='del';it.dvBy=DEV;render()});
+ q('[data-dvu]').forEach(b=>b.onclick=()=>{const [o,ix]=oi(b.dataset.dvu),it=o.items[ix];if(it.dv==='found'){it.found=0;it.out=true;if(o.mist){for(let k=o.mist.length-1;k>=0;k--)if(o.mist[k].code===it.code&&o.mist[k].type==='oos-found'){o.mist.splice(k,1);break}}}delete it.dv;delete it.dvBy;render()});
+ q('[data-dvf]').forEach(b=>b.onclick=()=>{const [o,ix]=oi(b.dataset.dvf);foundQ={o:o.id,ix,n:o.items[ix].qty};drawFound()});
+ q('[data-deldone]').forEach(b=>b.onclick=()=>{const o=ord(b.dataset.deldone);o.removedOut=o.removedOut||[];
+  if(o.after==='check'){o.items.forEach(i=>{if(i.c2&&i.c2.s==='out')o.removedOut.push({code:i.code,picker:o.picker||'—',by:o.checker||'—',from:'check'})});o.items=o.items.filter(i=>!(i.c2&&(i.c2.s==='del'||i.c2.s==='out'))).map(i=>i.c2&&i.c2.s==='edit'?{...i,qty:i.c2.n,found:i.c2.n}:i);o.after=null;setStage(o,'ready');toast('عُدّلت المسودة، والطلبية جاهزة للاعتماد')}
+  else{o.items.forEach(i=>{if(i.out&&i.dv==='del')o.removedOut.push({code:i.code,picker:o.picker||'—',by:i.dvBy||DEV,from:'del'})});o.items=o.items.filter(i=>i.found>0).map(i=>({...i,qty:i.found,out:false,dv:i.dv||null}));o.after=null;o.checker=null;setStage(o,'check');toast('عُدّلت المسودة، والطلبية انتقلت إلى التشييك الثاني')}render()});
+ q('[data-approve]').forEach(b=>b.onclick=()=>{const o=ord(b.dataset.approve);o.doneAt=Date.now();setStage(o,'done');
+  const r=(o.removedOut||[]).filter(x=>!isOos(x.code));r.forEach(x=>db.collection('oos').doc(x.code.replace(/\//g,'_')).set({code:x.code,active:false,pending:true,since:Date.now(),orderId:o.id,picker:x.picker,by:x.by}));
+  toast('اعتُمدت، ووصل المندوبَ إشعار'+(r.length?' · '+ar(r.length)+' صنف بانتظار تأكيد المدير':''));render()});
  q('[data-back]').forEach(b=>b.onclick=()=>{S.oos=S.oos.filter(o=>o[0]!==b.dataset.back);toast(b.dataset.back+' أُعيد متاحاً للمناديب');render()});
+ q('[data-pyes]').forEach(b=>b.onclick=()=>{const p=PEND.find(x=>x.code===b.dataset.pyes);db.collection('oos').doc(p.code.replace(/\//g,'_')).set({...p,active:true,pending:false,since:Date.now(),confirmedAt:Date.now()});toast(p.code+' أُقفل عند جميع المناديب')});
+ q('[data-pno]').forEach(b=>b.onclick=()=>{const p=PEND.find(x=>x.code===b.dataset.pno);db.collection('oos').doc(p.code.replace(/\//g,'_')).set({...p,active:false,pending:false,verdict:'available',decidedAt:Date.now()});const o=ord(p.orderId);if(o){(o.mist=o.mist||[]).push({code:p.code,type:'oos-wrong',names:[p.picker,p.by].filter(Boolean),at:Date.now()});render()}toast(p.code+' متوفر · سُجّلت الغلطة باسم '+[p.picker,p.by].filter(Boolean).join(' و'))});
 }
-function render(){save();document.body.classList.toggle('chkmode',view==='board'&&!!chkId&&!!ord(chkId)&&ord(chkId).stage==='check');if(!ready){$('app').innerHTML='<div class="empty">جاري التحميل…</div>';return}$('tPhone').setAttribute('aria-pressed',view==='phone');$('tBoard').setAttribute('aria-pressed',view==='board');view==='phone'?renderPhone():renderBoard();document.body.querySelector('.dock')&&view!=='phone'&&0}
+function drawFound(){
+ const L=$('layer');if(!foundQ){L.innerHTML='';return}
+ const o=ord(foundQ.o),it=o.items[foundQ.ix];
+ L.innerHTML=`<div class="modal"><div class="mbox"><div class="bigcq"><div><small>الكود</small><span class="c">${esc(it.code)}</span></div><div><small>المطلوب</small><span class="q">${ar(it.qty)}</span></div></div><div class="nm">${esc(info(it)[0])}</div><div class="mq">كم الموجود؟</div><div class="numin"><button id="fmi">−</button><input id="fnv" inputmode="numeric" value="${foundQ.n}"><button id="fpl">+</button></div><button class="btn solid mbtn" id="fok">تأكيد</button><button class="btn ghost" id="fx">إلغاء</button></div></div>`;
+ const rd=()=>{const v=parseInt(String($('fnv').value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)),10);return isNaN(v)?0:Math.max(0,Math.min(it.qty,v))};
+ $('fmi').onclick=()=>{foundQ.n=Math.max(0,rd()-1);drawFound()};$('fpl').onclick=()=>{foundQ.n=Math.min(it.qty,rd()+1);drawFound()};
+ $('fx').onclick=()=>{foundQ=null;drawFound()};
+ $('fok').onclick=()=>{const n=rd();if(n===0){toast('الكمية صفر: استخدم «حذف من المسودة»');return}it.found=n;it.out=false;it.dv='found';(o.mist=o.mist||[]).push({code:it.code,type:'oos-found',names:[o.picker].filter(Boolean),at:Date.now()});foundQ=null;drawFound();render()};
+}
+function render(){save();document.querySelector('.top .tabs').style.display=view==='board'?'none':'';document.body.classList.toggle('chkmode',view==='board'&&!!chkId&&!!ord(chkId)&&ord(chkId).stage==='check');if(!ready){$('app').innerHTML='<div class="empty">جاري التحميل…</div>';return}$('tPhone').setAttribute('aria-pressed',view==='phone');$('tBoard').setAttribute('aria-pressed',view==='board');view==='phone'?renderPhone():renderBoard();document.body.querySelector('.dock')&&view!=='phone'&&0}
 $('tPhone').onclick=()=>{view='phone';try{localStorage.setItem('blfView',view)}catch(e){}render()};
 $('tBoard').onclick=()=>{view='board';try{localStorage.setItem('blfView',view)}catch(e){}open=null;sheet=null;drawSheet();render()};
 $('tPhone').addEventListener('click',()=>{chkId=null;card=null;pickName=null;drawCard()});
