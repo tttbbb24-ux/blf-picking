@@ -474,7 +474,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if
 const CFG={apiKey:"AIzaSyDN7cozm0_Wuaz_QTDDgfYg-N6rZyqHACM",authDomain:"blf-picking.firebaseapp.com",projectId:"blf-picking",storageBucket:"blf-picking.firebasestorage.app",messagingSenderId:"391256699470",appId:"1:391256699470:web:76bc28d3a382f41e15491f"};
 const ROLES={mgr:'المدير',picker:'محضّر',wh:'جهاز المستودع',entry:'مدخل الفاتورة',yusra:'يسرى',rep:'مندوب'};
 const MAILD='@blf-picking.app';
-let PROFILE=null,ROLE=null,started=false,USERS=[],STAFF=[],profUnsub=null,pinv='',loginMsg='',loginBusy=false,pinShow=null;
+let startedUid=null,PROFILE=null,ROLE=null,started=false,USERS=[],STAFF=[],profUnsub=null,pinv='',loginMsg='',loginBusy=false,pinShow=null;
 const auth=firebase.auth();
 const normPhone=p=>{let s=String(p||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');s=s.replace(/^00966/,'').replace(/^966/,'');if(/^5\d{8}$/.test(s))s='0'+s;return s};
 const genPin=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return String(a[0]%1e6).padStart(6,'0')};
@@ -501,15 +501,16 @@ async function doLogin(){if(loginBusy)return;keepPh();const ph=normPhone($('lph'
  catch(e){loginBusy=false;pinv='';const c=e&&e.code||'';loginMsg=c==='nouser'?'هذا الرقم غير مسجّل. راجع المدير.':/too-many/.test(c)?'محاولات كثيرة. انتظر قليلاً ثم حاول.':/network|unavailable/.test(c)?'لا يوجد اتصال. الدخول أول مرة يحتاج إنترنت.':'الرمز غير صحيح.';showLogin()}}
 auth.onAuthStateChanged(u=>{
  if(profUnsub){profUnsub();profUnsub=null}
- if(!u||u.isAnonymous){if(u)auth.signOut();showLogin();return}
+ if(!u||u.isAnonymous){if(u){auth.signOut();return}if(started){location.reload();return}try{const m=sessionStorage.getItem('blfMsg');if(m){sessionStorage.removeItem('blfMsg');loginMsg=m}}catch(e){}showLogin();return}
+ if(started&&PROFILE&&auth.currentUser&&startedUid&&startedUid!==u.uid){location.reload();return}
  profUnsub=db.collection('users').doc(u.uid).onSnapshot(s=>{
   const p=s.exists?s.data():null;
-  if(!p||!p.active){auth.signOut();showLogin(p?'هذا الحساب موقوف أو تغيّر رمزه. راجع المدير.':'لا يوجد ملف لهذا الحساب. راجع المدير.');return}
+  if(!p||!p.active){try{sessionStorage.setItem('blfMsg',p?'هذا الحساب موقوف أو تغيّر رمزه. راجع المدير.':'لا يوجد ملف لهذا الحساب. راجع المدير.')}catch(e){}auth.signOut();showLogin(p?'هذا الحساب موقوف أو تغيّر رمزه. راجع المدير.':'لا يوجد ملف لهذا الحساب. راجع المدير.');return}
   PROFILE=p;ROLE=p.role;me=p.name;
   if(ROLE==='wh'){try{DEV=localStorage.getItem('blfDevice')||p.name}catch(e){DEV=p.name}}
   if(ROLE==='picker')view='phone';else if(ROLE!=='mgr')view='board';
   setWho();
-  if(!started){started=true;start()}else if(ready)render();
+  if(!started){started=true;startedUid=u.uid;start()}else if(ready)render();
  },err=>{showLogin('تعذّر قراءة الحساب. تأكد من الاتصال.')});
 });
 function drawPin(){const L=$('layer');if(!pinShow){L.innerHTML='';return}
