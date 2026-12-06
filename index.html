@@ -140,6 +140,9 @@ body.chkmode .chkcol h4{padding:2px;font-size:12px}
 body.chkmode .rw{min-height:0;height:calc((100vh - 96px) / 28);grid-template-columns:24px 1fr 52px 22px;padding:0 8px}
 body.chkmode .rw:nth-child(odd):not(.ok):not(.edit):not(.del){background:light-dark(#eceff3,#232c3b)}
 body.chkmode .rw b{font-size:clamp(14px,2.6vh,19px)}body.chkmode .rw s{font-size:clamp(15px,2.8vh,21px)}
+.login{display:grid;place-items:center;min-height:60vh}.lbox{width:min(360px,100%);background:var(--card);border:1px solid var(--line);border-top:3px solid var(--sky);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px}.lt{color:var(--navy);font-size:22px;text-align:center}.lf{display:flex;flex-direction:column;gap:6px;color:var(--mute);font-size:14px}.lf input{height:48px;font:inherit;font-size:18px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-align:right}.pins{display:flex;gap:8px;justify-content:center}.pins span{width:40px;height:50px;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;font-size:26px;color:var(--navy)}.pins span.on{border:2px solid var(--navy)}.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pad button{height:54px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font:inherit;font-size:22px;font-weight:700;color:var(--ink);cursor:pointer}.lerr{color:var(--red);font-weight:700;text-align:center}.lh{color:var(--mute);text-align:center}
+.top .who{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);margin:0}.top .who button{border:1px solid var(--line);background:none;border-radius:8px;padding:4px 10px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+.pinbig{font-size:52px;font-weight:700;letter-spacing:10px;text-align:center;color:var(--navy);font-variant-numeric:tabular-nums}.acc-add{background:var(--panel);border-radius:12px;padding:12px;margin-bottom:14px;max-width:none}.acc3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.acc3 select{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;padding:0 8px}.acts2{display:flex;gap:6px}.acts2 .btn{min-height:36px;font-size:13px;padding:0 10px}
 @media(max-width:1100px){.board{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.board{grid-template-columns:minmax(0,1fr)}.tabs{margin-inline-start:0;width:100%}.tabs button{flex:1}}
 </style></head><body>
@@ -150,13 +153,14 @@ body.chkmode .rw b{font-size:clamp(14px,2.6vh,19px)}body.chkmode .rw s{font-size
     <button id="tBoard" aria-pressed="false">جهاز المستودع</button>
   </div>
   <div class="note" id="net">جاري الاتصال…</div>
+  <div class="who" id="who"></div>
 </header>
 <main class="wrap" id="app"></main>
 <div id="layer"></div>
 
 <script>
 {
-const PICKERS=['نديم','طه','عيدروس','هاشم','فهد'];
+const PICKERS=[];
 const CAT={
 '4903':['حجر قواشا طبيعي للوجه','يوني برو',2],'4809':['طقم ٣ قصافات أظافر','يوني برو',2],'3363':['ملقاط مخرّم عريض','يوني برو',2],'4814':['مقص أظافر بريميور مع مبرد','يوني برو',2],'2885':['مشط خشبي لفك التشابك','يوني برو',2],'4810':['مقص أظافر بمبرد','يوني برو',2],'4806':['مقص أظافر فضي ٥ سم','يوني برو',2],
 '2814':['نكاشات أسنان تي سي','تي سي',5],'2815':['فرش أسنان ٥ في ١','تي سي',5],'2810':['خيط أسنان شمعي ٥٠ م','تي سي',5],
@@ -190,6 +194,8 @@ let me=(()=>{try{return localStorage.getItem('blfMe')||'نديم'}catch(e){retur
 let view=(()=>{try{return localStorage.getItem('blfView')||'phone'}catch(e){return 'phone'}})(),open=null,mode=null,sheet=null;
 function start(){
  let gotO=false,gotS=false;
+ db.collection('staff').onSnapshot(q=>{STAFF=q.docs.map(d=>({pid:d.id,...d.data()}));PICKERS.length=0;STAFF.filter(x=>x.role==='picker'&&x.active).map(x=>x.name).sort((a,b)=>a.localeCompare(b,'ar')).forEach(n=>PICKERS.push(n));if(ready&&!sheet&&!card&&!pickName&&!foundQ&&!pinShow)render()});
+ if(ROLE==='mgr')db.collection('users').onSnapshot(q=>{USERS=q.docs.map(d=>({uid:d.id,...d.data()}));if(ready&&btab==='acc'&&!pinShow)render()});
  db.collection('orders').onSnapshot({includeMetadataChanges:true},q=>{
   if(q.empty&&!gotO){seed().orders.forEach(o=>db.collection('orders').doc(o.id).set(clean(o)))}
   gotO=true;S.orders=q.docs.map(d=>d.data()).sort((a,b)=>String(a.id).localeCompare(String(b.id)));last={};S.orders.forEach(o=>last[o.id]=JSON.stringify(clean(o)));
@@ -307,7 +313,7 @@ function importBarcodes(text){
  if(!ok.length){toast('لم أفهم أي سطر. كل سطر: الباركود والكود');return}
  for(let i=0;i<ok.length;i+=400){const b=db.batch();ok.slice(i,i+400).forEach(([bc,code,kind])=>{BC[bc]={code,kind};b.set(db.collection('barcodes').doc(bc),{code,kind,at:Date.now(),src:'import'})});b.commit().catch(()=>toast('لم يُحفظ الاستيراد، تأكد من الاتصال'))}
  toast('استُورد '+ar(ok.length)+' باركود'+(bad?' · '+ar(bad)+' سطر لم يُفهم':''));render()}
-firebase.auth().signInAnonymously().then(start).catch(e=>{document.getElementById('net').textContent='ما قدرت أتصل: '+e.message});
+
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ar=n=>Number(n).toLocaleString('ar-EG');
@@ -323,10 +329,10 @@ function renderPhone(){
  const card=(o,m)=>{const sh=shorts(o).length;const done=o.items.filter(i=>m==='check'?i.chk:i.found!==null).length;
   return `<button class="ocard" data-open="${o.id}" data-mode="${m}"><b>${id(o.id)}</b><span class="s"><span>${esc(o.client)}</span><small>${ar(o.items.length)} أصناف · مسودة ${o.draft}${m==='check'?' · حضّرها '+esc(o.picker):''}</small></span>${m==='check'?'<span class="pill p-amber">شيك ثاني</span>':sh?`<span class="pill p-amber">${ar(done)} من ${ar(o.items.length)}</span>`:`<span class="pill p-blue">${ar(done)} من ${ar(o.items.length)}</span>`}</button>`};
  $('app').innerHTML=`<div class="phone">
-  <label class="who"><span>أنا:</span><select id="me">${PICKERS.map(p=>`<option ${p===me?'selected':''}>${p}</option>`).join('')}</select></label>
+  ${ROLE==='mgr'?`<label class="who"><span>عرض كـ:</span><select id="me">${PICKERS.map(p=>`<option ${p===me?'selected':''}>${p}</option>`).join('')}</select></label>`:`<div class="who"><span>أنا: <b>${esc(me)}</b></span></div>`}
   <h2>أحضّرها</h2>${mine.length?mine.map(o=>card(o,'pick')).join(''):'<div class="empty">ما عندك طلبيات للتحضير. المشرف يوزعها من جهاز المستودع.</div>'}
  </div>`;
- $('me').onchange=e=>{me=e.target.value;try{localStorage.setItem('blfMe',me)}catch(x){}render()};
+ if($('me'))$('me').onchange=e=>{me=e.target.value;render()};
 }
 function renderOrder(){
  const o=ord(open);const chk=mode==='check';
@@ -389,7 +395,7 @@ function renderBoard(){
  const pickSel=(o,attr,ex)=>`<select data-${attr}="${o.id}"><option value="">إسناد إلى…</option>${PICKERS.filter(p=>p!==ex).map(p=>`<option>${p}</option>`).join('')}</select>`;
  const nBC=Object.keys(BC).length;
  const T=(k,label,n)=>`<button class="bt${btab===k?' on':''}" data-bt="${k}">${label}${n?`<span class="cnt">${ar(n)}</span>`:''}</button>`;
- const MORE=[['add','إضافة طلبية'],['bc','باركودات الأصناف'],['times','أوقات المراحل'],['dev','اسم هذا الجهاز'],['phone','عرض جوال المحضّر']];
+ const MORE=[['add','إضافة طلبية'],['bc','باركودات الأصناف'],['times','أوقات المراحل'],['dev','اسم هذا الجهاز']].concat(ROLE==='mgr'?[['acc','الحسابات'],['phone','عرض جوال المحضّر']]:[]);
  const inMore=MORE.some(m=>m[0]===btab);
  const bar=`<nav class="btabs">${T('cols','الأعمدة')}${T('oos','الأصناف النافدة',S.oos.length)}${T('pend','بانتظار المدير',PEND.length)}<span style="flex:1"></span><div class="morew"><button class="bt${inMore?' on':''}" id="moreB">${inMore?MORE.find(m=>m[0]===btab)[1]:'المزيد'} ▾</button>${moreOpen?`<div class="menu">${MORE.map(([k,l])=>`<button data-mt="${k}">${l}</button>`).join('')}</div>`:''}</div></nav>`;
  const delItem=(o,it,ix)=>{
@@ -418,6 +424,9 @@ function renderBoard(){
    const d={};seq.forEach((k,i)=>{d[k]=i<seq.length-1?o.t[seq[i+1]]-o.t[k]:null});
    return `<tr><td>${id(o.id)}</td><td>${esc(o.client)}</td>${ST.map(([k])=>`<td>${o.t[k]?fm(d[k]??(Date.now()-o.t[k])):'—'}</td>`).join('')}</tr>`}).join('');
   body=`<div class="pane"><table class="tt"><thead><tr><th>الطلبية</th><th>العميل</th>${ST.map(s=>`<th>${s[1]}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="7">لا توجد بيانات بعد</td></tr>`}</tbody></table><div class="hint">بدون أسماء. المرحلة الجارية تُحسب حتى الآن.</div></div>`}
+ else if(btab==='acc'&&ROLE==='mgr'){const cur=USERS.filter(u=>!u.replacedBy).sort((a,b)=>(a.active===b.active?0:a.active?-1:1)||String(a.role).localeCompare(String(b.role))||String(a.name).localeCompare(String(b.name),'ar'));
+  body=`<div class="pane"><div class="addf acc-add"><b>إضافة موظف</b><div class="acc3"><input id="uN" placeholder="الاسم"><input id="uP" placeholder="رقم الجوال" dir="ltr" inputmode="numeric"><select id="uR"><option value="">الدور…</option>${Object.entries(ROLES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div><small style="color:var(--mute)">يولّد التطبيق رمزاً من ستة أرقام ويعرضه مرة واحدة. لجهاز المستودع اكتب أي رقم مميز من عشرة أرقام، مثل 0500000001.</small><button class="btn solid" id="uAdd">إضافة</button></div>
+  <table class="tt"><thead><tr><th>الاسم</th><th>الدور</th><th>الجوال</th><th>الحالة</th><th></th></tr></thead><tbody>${cur.map(u=>`<tr style="${u.active?'':'color:var(--mute)'}"><td>${esc(u.name)}</td><td>${esc(ROLES[u.role]||u.role)}</td><td dir="ltr" style="text-align:right">${esc(u.phone||'')}</td><td style="color:${u.active?'var(--green)':'var(--red)'}">${u.active?'فعّال':'موقوف'}</td><td><div class="acts2">${u.active?`<button class="btn" data-rp="${u.uid}">رمز جديد</button>${u.uid!==auth.currentUser.uid?`<button class="btn red" data-off="${u.uid}">إيقاف</button>`:''}`:`<button class="btn" data-on="${u.uid}">تفعيل</button>`}</div></td></tr>`).join('')||'<tr><td colspan="5">لا توجد حسابات</td></tr>'}</tbody></table></div>`}
  else if(btab==='dev')body=`<div class="pane addf" style="max-width:420px"><label>اسم هذا الجهاز<input id="devN" value="${esc(DEV)}"></label><small style="color:var(--mute)">يُسجّل هذا الاسم على قرار «حذف من المسودة» للأصناف غير المتوفرة.</small><button class="btn solid" id="devGo">حفظ</button></div>`;
  $('app').innerHTML=bar+body;
  const q=s=>$('app').querySelectorAll(s);
@@ -428,6 +437,8 @@ function renderBoard(){
  const addOrder=direct=>{const lines=$('aLines').value.split(/\n+/).map(l=>l.trim().split(/[\s\t,]+/)).filter(a=>a[0]&&+a[1]>0);if(!lines.length){toast('اكتب الأكواد والكميات');return}const n=String(Date.now()).slice(-6);const o={id:n,client:$('aClient').value||'عميل',rep:'—',draft:'—',stage:'wait',t:{},items:lines.map(([c,q])=>({code:c.toUpperCase(),qty:+q,found:direct?+q:null}))};if(direct){o.picker='—';setStage(o,'check')}else setStage(o,'wait');S.orders.push(o);const miss=lines.filter(([c])=>!CATX[c.toUpperCase()]&&!CAT[c.toUpperCase()]).length;toast('أُضيفت طلبية '+id(n)+(miss?' · '+ar(miss)+' أكواد غير موجودة في القائمة':''));btab='cols';render()};
  on('aGo',()=>addOrder(false));on('aChk',()=>addOrder(true));
  on('bcGo',()=>importBarcodes($('bcLines').value));
+ on('uAdd',()=>addUser($('uN').value,$('uP').value,$('uR').value));
+ q('[data-rp]').forEach(b=>b.onclick=()=>resetPin(b.dataset.rp));q('[data-off]').forEach(b=>b.onclick=()=>setActive(b.dataset.off,false));q('[data-on]').forEach(b=>b.onclick=()=>setActive(b.dataset.on,true));
  on('devGo',()=>{DEV=($('devN').value||'').trim()||'جهاز المستودع';try{localStorage.setItem('blfDevice',DEV)}catch(e){}toast('اسم الجهاز: '+DEV);render()});
  q('[data-assign]').forEach(s=>s.onchange=()=>{const o=ord(s.dataset.assign);o.picker=s.value;o.pickAt=Date.now();setStage(o,'pick');toast('طلبية '+id(o.id)+' أُسندت إلى '+s.value);render()});
  q('[data-chkopen]').forEach(b=>b.onclick=()=>{const o=ord(b.dataset.chkopen);if(o.checker){chkId=o.id;msg=null;render()}else{pickName=o.id;drawCard()}});
@@ -454,10 +465,83 @@ function drawFound(){
  $('fx').onclick=()=>{foundQ=null;drawFound()};
  $('fok').onclick=()=>{const n=rd();if(n===0){toast('الكمية صفر: استخدم «حذف من المسودة»');return}it.found=n;it.out=false;it.dv='found';(o.mist=o.mist||[]).push({code:it.code,type:'oos-found',names:[o.picker].filter(Boolean),at:Date.now()});foundQ=null;drawFound();render()};
 }
-function render(){save();document.querySelector('.top .tabs').style.display=view==='board'?'none':'';document.body.classList.toggle('chkmode',view==='board'&&!!chkId&&!!ord(chkId)&&ord(chkId).stage==='check');if(!ready){$('app').innerHTML='<div class="empty">جاري التحميل…</div>';return}$('tPhone').setAttribute('aria-pressed',view==='phone');$('tBoard').setAttribute('aria-pressed',view==='board');view==='phone'?renderPhone():renderBoard();document.body.querySelector('.dock')&&view!=='phone'&&0}
+function render(){if(!PROFILE)return showLogin();save();document.querySelector('.top .tabs').style.display=(ROLE==='mgr'&&view!=='board')?'':'none';document.body.classList.toggle('chkmode',view==='board'&&!!chkId&&!!ord(chkId)&&ord(chkId).stage==='check');if(!ready){$('app').innerHTML='<div class="empty">جاري التحميل…</div>';return}$('tPhone').setAttribute('aria-pressed',view==='phone');$('tBoard').setAttribute('aria-pressed',view==='board');view==='phone'?renderPhone():renderBoard();document.body.querySelector('.dock')&&view!=='phone'&&0}
 $('tPhone').onclick=()=>{view='phone';try{localStorage.setItem('blfView',view)}catch(e){}render()};
 $('tBoard').onclick=()=>{view='board';try{localStorage.setItem('blfView',view)}catch(e){}open=null;sheet=null;drawSheet();render()};
 $('tPhone').addEventListener('click',()=>{chkId=null;card=null;pickName=null;drawCard()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;open=b.dataset.open;mode=b.dataset.mode;scrollTo(0,0);render()});
+/* ===== الدخول والأدوار ===== */
+const CFG={apiKey:"AIzaSyDN7cozm0_Wuaz_QTDDgfYg-N6rZyqHACM",authDomain:"blf-picking.firebaseapp.com",projectId:"blf-picking",storageBucket:"blf-picking.firebasestorage.app",messagingSenderId:"391256699470",appId:"1:391256699470:web:76bc28d3a382f41e15491f"};
+const ROLES={mgr:'المدير',picker:'محضّر',wh:'جهاز المستودع',entry:'مدخل الفاتورة',yusra:'يسرى',rep:'مندوب'};
+const MAILD='@blf-picking.app';
+let PROFILE=null,ROLE=null,started=false,USERS=[],STAFF=[],profUnsub=null,pinv='',loginMsg='',loginBusy=false,pinShow=null;
+const auth=firebase.auth();
+const normPhone=p=>{let s=String(p||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');s=s.replace(/^00966/,'').replace(/^966/,'');if(/^5\d{8}$/.test(s))s='0'+s;return s};
+const genPin=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return String(a[0]%1e6).padStart(6,'0')};
+function setWho(){const w=$('who');if(!w)return;w.innerHTML=PROFILE?`<span>${esc(PROFILE.name)} · ${esc(ROLES[ROLE]||ROLE)}</span><button id="logout">خروج</button>`:'';const b=$('logout');if(b)b.onclick=()=>{auth.signOut().then(()=>location.reload())}}
+function showLogin(m){PROFILE=null;ROLE=null;if(m!==undefined)loginMsg=m;document.querySelector('.top .tabs').style.display='none';document.body.classList.remove('chkmode');setWho();
+ $('app').innerHTML=`<div class="login"><div class="lbox"><b class="lt">بلفقيه</b>
+  <label class="lf">رقم الجوال<input id="lph" inputmode="numeric" autocomplete="username" dir="ltr" placeholder="05XXXXXXXX" value="${esc((()=>{try{return localStorage.getItem('blfPhone')||''}catch(e){return ''}})())}"></label>
+  <div class="lf">الرمز السري</div><div class="pins" dir="ltr">${[0,1,2,3,4,5].map(i=>`<span class="${i<pinv.length?'on':''}">${i<pinv.length?'•':''}</span>`).join('')}</div>
+  <div class="pad" dir="ltr">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button data-k="${k}" ${k==='⌫'?'aria-label="مسح"':''}>${k}</button>`:'<span></span>').join('')}</div>
+  <button class="btn solid" id="lgo" ${loginBusy?'disabled':''}>${loginBusy?'جارٍ الدخول…':'دخول'}</button>
+  ${loginMsg?`<div class="lerr">${esc(loginMsg)}</div>`:''}
+  <small class="lh">نسيت الرمز؟ اطلب رمزاً جديداً من المدير.</small></div></div>`;
+ $('app').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='⌫')pinv=pinv.slice(0,-1);else if(pinv.length<6)pinv+=k;keepPh();showLogin();if(pinv.length===6)doLogin()});
+ $('lgo').onclick=doLogin;
+}
+function keepPh(){const e=$('lph');if(e){try{localStorage.setItem('blfPhone',e.value)}catch(x){}}}
+document.addEventListener('keydown',e=>{if(PROFILE||!$('lph')||document.activeElement===$('lph'))return;if(/^[0-9٠-٩]$/.test(e.key)&&pinv.length<6){pinv+=String('٠١٢٣٤٥٦٧٨٩'.indexOf(e.key)>=0?'٠١٢٣٤٥٦٧٨٩'.indexOf(e.key):e.key);keepPh();showLogin();if(pinv.length===6)doLogin()}else if(e.key==='Backspace'){pinv=pinv.slice(0,-1);showLogin()}else if(e.key==='Enter')doLogin()});
+async function doLogin(){if(loginBusy)return;keepPh();const ph=normPhone($('lph').value);
+ if(!/^0\d{9}$/.test(ph)){loginMsg='اكتب رقم الجوال كاملاً، عشرة أرقام يبدأ بـ ٠٥';showLogin();return}
+ if(pinv.length!==6){loginMsg='الرمز السري ستة أرقام';showLogin();return}
+ loginBusy=true;loginMsg='';showLogin();
+ try{const d=await db.collection('login').doc(ph).get({source:'server'});if(!d.exists){throw {code:'nouser'}}
+  await auth.signInWithEmailAndPassword(d.data().email,pinv);pinv='';loginBusy=false}
+ catch(e){loginBusy=false;pinv='';const c=e&&e.code||'';loginMsg=c==='nouser'?'هذا الرقم غير مسجّل. راجع المدير.':/too-many/.test(c)?'محاولات كثيرة. انتظر قليلاً ثم حاول.':/network|unavailable/.test(c)?'لا يوجد اتصال. الدخول أول مرة يحتاج إنترنت.':'الرمز غير صحيح.';showLogin()}}
+auth.onAuthStateChanged(u=>{
+ if(profUnsub){profUnsub();profUnsub=null}
+ if(!u||u.isAnonymous){if(u)auth.signOut();showLogin();return}
+ profUnsub=db.collection('users').doc(u.uid).onSnapshot(s=>{
+  const p=s.exists?s.data():null;
+  if(!p||!p.active){auth.signOut();showLogin(p?'هذا الحساب موقوف أو تغيّر رمزه. راجع المدير.':'لا يوجد ملف لهذا الحساب. راجع المدير.');return}
+  PROFILE=p;ROLE=p.role;me=p.name;
+  if(ROLE==='wh'){try{DEV=localStorage.getItem('blfDevice')||p.name}catch(e){DEV=p.name}}
+  if(ROLE==='picker')view='phone';else if(ROLE!=='mgr')view='board';
+  setWho();
+  if(!started){started=true;start()}else if(ready)render();
+ },err=>{showLogin('تعذّر قراءة الحساب. تأكد من الاتصال.')});
+});
+function drawPin(){const L=$('layer');if(!pinShow){L.innerHTML='';return}
+ L.innerHTML=`<div class="modal"><div class="mbox"><div class="mq">${esc(pinShow.title)}</div><div style="text-align:center">${esc(pinShow.name)} · <span dir="ltr">${esc(pinShow.phone)}</span></div><div class="pinbig" dir="ltr">${pinShow.pin}</div><div style="text-align:center;color:var(--mute)">سلّم الرمز للموظف الآن. لن يظهر مرة أخرى.</div><button class="btn solid mbtn" id="pinok">تم</button></div></div>`;
+ $('pinok').onclick=()=>{pinShow=null;drawPin()}}
+const secAuth=()=>(firebase.apps.find(a=>a.name==='sec')||firebase.initializeApp(CFG,'sec')).auth();
+async function addUser(name,phone,role,area){
+ const ph=normPhone(phone);
+ if(!name.trim())return toast('اكتب الاسم');
+ if(!/^0\d{9}$/.test(ph))return toast('رقم الجوال عشرة أرقام يبدأ بـ ٠');
+ if(!ROLES[role])return toast('اختر الدور');
+ const ex=await db.collection('login').doc(ph).get();if(ex.exists)return toast('هذا الرقم مسجّل لموظف آخر');
+ const pin=genPin(),email=ph+MAILD;
+ try{const sa=secAuth();const cr=await sa.createUserWithEmailAndPassword(email,pin);const uid=cr.user.uid;await sa.signOut();
+  const pid=db.collection('staff').doc().id;const b=db.batch();
+  b.set(db.collection('users').doc(uid),{pid,name:name.trim(),phone:ph,role,area:area||'',active:true,createdAt:Date.now(),by:me});
+  b.set(db.collection('staff').doc(pid),{name:name.trim(),role,area:area||'',active:true});
+  b.set(db.collection('login').doc(ph),{email});
+  await b.commit();pinShow={title:'أُضيف الموظف',name:name.trim(),phone:ph,pin};drawPin();btab='acc';render()}
+ catch(e){toast('لم يُضف: '+(e.code||e.message))}}
+async function resetPin(uid){const u=USERS.find(x=>x.uid===uid);if(!u)return;
+ const pin=genPin(),email=u.phone+'.'+Date.now()+MAILD;
+ try{const sa=secAuth();const cr=await sa.createUserWithEmailAndPassword(email,pin);const nu=cr.user.uid;await sa.signOut();
+  const {uid:_x,...rest}=u;const b=db.batch();
+  b.set(db.collection('users').doc(nu),{...rest,active:true,resetAt:Date.now(),by:me});
+  b.set(db.collection('users').doc(uid),{active:false,replacedBy:nu},{merge:true});
+  b.set(db.collection('login').doc(u.phone),{email});
+  if(rest.pid)b.set(db.collection('staff').doc(rest.pid),{active:true},{merge:true});
+  await b.commit();pinShow={title:'رمز جديد',name:u.name,phone:u.phone,pin};drawPin()}
+ catch(e){toast('لم يتغير الرمز: '+(e.code||e.message))}}
+async function setActive(uid,on){const u=USERS.find(x=>x.uid===uid);if(!u)return;if(u.uid===auth.currentUser.uid)return toast('لا يمكنك إيقاف حسابك');
+ const b=db.batch();b.set(db.collection('users').doc(uid),{active:on},{merge:true});if(u.pid)b.set(db.collection('staff').doc(u.pid),{active:on},{merge:true});
+ try{await b.commit();toast(on?'فُعّل '+u.name:'أُوقف '+u.name)}catch(e){toast('لم يتغير: '+(e.code||e.message))}}
 }
 </script></body></html>
